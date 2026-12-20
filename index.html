@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mohamed Emad AI</title>
-  
+
   <!-- أيقونة الموقع (Favicon) بصيغة SVG -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230e1626'/%3E%3Crect x='4' y='4' width='92' height='92' rx='20' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M26 70 V32 L50 54 L74 32 V70' fill='none' stroke='url(%23g)' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M50 14 L53 23 L62 26 L53 29 L50 38 L47 29 L38 26 L47 23 Z' fill='%2338bdf8'/%3E%3C/svg%3E" />
 
@@ -13,47 +13,67 @@
       --bg: #070b14;
       --panel: #0e1626;
       --card: #152036;
+      --card-hover: #1c2b4e;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --sky: #38bdf8;
       --violet: #8b5cf6;
+      --accent: linear-gradient(135deg, #38bdf8, #8b5cf6);
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
       --border: rgba(148, 163, 184, 0.2);
     }
+
     * { box-sizing: border-box; }
+
+    html, body { height: 100%; }
+
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at top right, rgba(56,189,248,0.14), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(139,92,246,0.14), transparent 45%),
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.14), transparent 45%),
                   var(--bg);
       color: var(--text);
       height: 100dvh;
       display: flex;
       flex-direction: column;
+      overflow: hidden;
+      direction: rtl;
     }
+
+    /* Header */
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
-      background: var(--panel);
+      padding: 10px 16px;
+      background: rgba(14, 22, 38, 0.85);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       gap: 10px;
+      flex-shrink: 0;
     }
+
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+
     .brand-icon {
       width: 34px;
       height: 34px;
       flex-shrink: 0;
       border-radius: 10px;
-      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
     }
-    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
-    .dot.ok { background: var(--ok); }
-    .actions { display: flex; gap: 8px; }
+
+    .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+    .brand-text small { font-size: 10px; font-weight: 500; color: var(--muted); }
+
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); flex-shrink: 0; }
+    .dot.ok { background: var(--ok); box-shadow: 0 0 8px rgba(34, 197, 94, 0.55); }
+
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
     button {
       background: var(--card);
       color: var(--text);
@@ -61,19 +81,20 @@
       border-radius: 10px;
       padding: 8px 12px;
       cursor: pointer;
-      font-size: 14px;
+      font-size: 13px;
+      font-weight: 600;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
+      transition: all 0.18s ease;
     }
+
+    button:hover:not(:disabled) { background: var(--card-hover); border-color: var(--sky); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
-    button.primary {
-      background: linear-gradient(135deg, var(--sky), var(--violet));
-      color: #fff;
-      border: none;
-      font-weight: 700;
-    }
+    button.primary { background: var(--accent); color: #fff; border: none; font-weight: 700; }
+    button.primary:hover:not(:disabled) { opacity: 0.92; }
+    button.tab-active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); }
     button.stop { background: #7f1d1d; border-color: var(--err); }
     button.recording {
       background: rgba(239, 68, 68, 0.25);
@@ -81,11 +102,18 @@
       color: #fecaca;
       animation: pulse 1.2s infinite;
     }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.65; }
     }
-    main {
+
+    /* Views */
+    .view-panel { flex: 1; display: none; flex-direction: column; min-height: 0; }
+    .view-panel.active { display: flex; }
+
+    /* Chat View */
+    main#chat {
       flex: 1;
       overflow-y: auto;
       padding: 16px;
@@ -93,6 +121,7 @@
       flex-direction: column;
       gap: 12px;
     }
+
     .msg {
       max-width: 85%;
       padding: 12px 14px;
@@ -100,28 +129,39 @@
       line-height: 1.65;
       white-space: pre-wrap;
       word-break: break-word;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: plaintext;
     }
+
     .msg.user { align-self: flex-start; background: #1d4ed8; }
     .msg.ai { align-self: flex-end; background: var(--card); border: 1px solid var(--border); }
-    .msg-files {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-    }
+
+    .msg-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .msg-files img {
       max-width: 180px;
       max-height: 140px;
       border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255, 255, 255, 0.2);
     }
+
     .chip-static {
       font-size: 12px;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(255,255,255,0.12);
+      background: rgba(255, 255, 255, 0.12);
     }
-    .meta { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+    .msg .meta, .meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+      direction: rtl;
+      text-align: right;
+      unicode-bidi: isolate;
+      white-space: normal;
+    }
+
     .err-box {
       margin-top: 8px;
       padding: 8px 10px;
@@ -132,7 +172,9 @@
       font-size: 13px;
       direction: ltr;
       text-align: left;
+      unicode-bidi: isolate;
     }
+
     .composer-wrap {
       background: var(--panel);
       border-top: 1px solid var(--border);
@@ -140,13 +182,12 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      flex-shrink: 0;
     }
-    .attachments-bar {
-      display: none;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+
+    .attachments-bar { display: none; flex-wrap: wrap; gap: 8px; }
     .attachments-bar.has-items { display: flex; }
+
     .att-chip {
       display: inline-flex;
       align-items: center;
@@ -158,52 +199,250 @@
       font-size: 12px;
       max-width: 240px;
     }
-    .att-chip img {
-      width: 26px;
-      height: 26px;
-      object-fit: cover;
-      border-radius: 6px;
-    }
-    .att-chip span {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .att-chip button {
-      padding: 0 5px;
-      font-size: 12px;
-      border: none;
-      background: transparent;
-      color: #fca5a5;
-    }
-    .composer {
-      display: flex;
-      gap: 8px;
-      align-items: flex-end;
-    }
-    textarea {
-      flex: 1;
-      resize: none;
-      min-height: 44px;
-      max-height: 130px;
+
+    .att-chip img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
+    .att-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .att-chip button { padding: 0 5px; font-size: 12px; border: none; background: transparent; color: #fca5a5; }
+
+    .composer { display: flex; gap: 8px; align-items: flex-end; }
+
+    textarea, input, select {
+      width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--card);
       color: var(--text);
       font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+
+    textarea:focus, input:focus, select:focus { border-color: var(--sky); }
+
+    .composer textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 130px;
       font-size: 15px;
     }
+
+    /* Image Studio View */
+    .studio-scroll { flex: 1; overflow-y: auto; padding: 16px; }
+
+    .studio-container {
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: 100%;
+    }
+
+    .control-panel {
+      background: rgba(14, 22, 38, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .section-subtitle { font-size: 11px; color: var(--muted); font-weight: 400; }
+
+    .prompt-box { position: relative; }
+    .prompt-box textarea { min-height: 92px; max-height: 150px; padding-bottom: 38px; resize: vertical; }
+
+    .enhance-btn {
+      position: absolute;
+      bottom: 8px;
+      left: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--sky);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .style-grid, .aspect-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+
+    .style-item, .aspect-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-align: center;
+    }
+
+    .style-item:hover, .aspect-item:hover { border-color: var(--sky); background: var(--card-hover); }
+    .style-item.active, .aspect-item.active {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--sky);
+    }
+
+    .style-item .emoji { font-size: 18px; }
+    .style-item .label, .aspect-item span { font-size: 10px; font-weight: 600; }
+    .aspect-box { border: 1.5px solid var(--muted); border-radius: 3px; }
+    .aspect-item.active .aspect-box { border-color: var(--sky); }
+    .aspect-desc { font-size: 9px; color: var(--muted); }
+
+    .preview-panel { display: flex; flex-direction: column; gap: 14px; min-height: 480px; }
+
+    .viewport-card {
+      flex: 1;
+      background: rgba(14, 22, 38, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .viewport-header {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .viewport-content {
+      flex: 1;
+      min-height: 320px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      position: relative;
+      background: #05080f;
+    }
+
+    .empty-state, .loading-state {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 380px;
+    }
+
+    .loading-state { display: none; }
+
+    .empty-icon {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px dashed rgba(56, 189, 248, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+    }
+
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid rgba(56, 189, 248, 0.14);
+      border-top-color: var(--sky);
+      border-right-color: var(--violet);
+      border-radius: 50%;
+      animation: spin 0.95s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    #imageOutput {
+      max-width: 100%;
+      max-height: 520px;
+      border-radius: 12px;
+      object-fit: contain;
+      display: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+    }
+
+    .action-overlay {
+      position: absolute;
+      bottom: 14px;
+      display: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(14, 22, 38, 0.9);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      backdrop-filter: blur(8px);
+    }
+
+    .gallery-panel {
+      background: rgba(14, 22, 38, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    .gallery-header {
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .gallery-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+
+    .gallery-item {
+      width: 68px;
+      height: 68px;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .gallery-item:hover { border-color: var(--sky); }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* Settings Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.7);
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
+      z-index: 1000;
     }
+
     .modal-backdrop.open { display: flex; }
+
     .modal {
       width: 100%;
       max-width: 440px;
@@ -215,33 +454,27 @@
       flex-direction: column;
       gap: 10px;
     }
-    input, select {
-      width: 100%;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 14px;
-    }
+
     .row { display: flex; gap: 8px; justify-content: flex-end; }
     .hint { font-size: 12px; color: var(--muted); }
 
-    .image-modal { max-height: 92dvh; overflow-y: auto; }
-    #imagePrompt { resize: vertical; }
-    #imageStatus { min-height: 18px; }
-    #imageResultWrap { margin-top: 4px; }
-    @media (max-width: 560px) {
+    @media (max-width: 960px) {
+      .studio-container { grid-template-columns: 1fr; }
       header { flex-wrap: wrap; }
+    }
+
+    @media (max-width: 560px) {
       header .actions { flex-wrap: wrap; }
-      .image-modal { max-width: 100%; }
+    }
+
+    @media (max-width: 520px) {
+      .style-grid, .aspect-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <!-- أيقونة الشعار داخل الهيدر -->
       <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="Mohamed Emad AI Logo">
         <defs>
           <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -254,61 +487,153 @@
         <path d="M26 70 V32 L50 54 L74 32 V70" fill="none" stroke="url(#brandGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M50 14 L53 23 L62 26 L53 29 L50 38 L47 29 L38 26 L47 23 Z" fill="#38bdf8"/>
       </svg>
-      <span>Mohamed Emad AI</span>
+      <div class="brand-text">
+        <span>Mohamed Emad AI</span>
+        <small>Chat + Photorealistic Image Studio</small>
+      </div>
       <span id="keyDot" class="dot" title="حالة المفتاح"></span>
     </div>
     <div class="actions">
-      <button id="openImageGenerator" type="button">🎨 توليد الصور</button>
+      <button id="tabChat" type="button" class="tab-active">💬 المحادثة</button>
+      <button id="tabStudio" type="button">🎨 استوديو الصور</button>
       <button id="speedBtn" type="button">⚡ سريع</button>
       <button id="openSettings" type="button">⚙️ الإعدادات</button>
     </div>
   </header>
 
-  <main id="chat"></main>
+  <!-- واجهة المحادثة الكاملة -->
+  <section id="chatView" class="view-panel active">
+    <main id="chat"></main>
+    <div class="composer-wrap">
+      <div id="attachmentsBar" class="attachments-bar"></div>
+      <form id="form" class="composer">
+        <input id="fileInput" type="file" multiple hidden accept="image/*,audio/*,.pdf,.txt,.csv,.json,.js,.html,.css,.md" />
+        <button id="attachBtn" type="button" title="إرفاق صورة أو صوت أو ملف">📎</button>
+        <button id="micBtn" type="button" title="تسجيل صوتي">🎤</button>
+        <textarea id="input" placeholder="اكتب رسالتك أو أرفق صورة / صوت / ملف..."></textarea>
+        <button id="stopBtn" class="stop" type="button" style="display:none;">إيقاف</button>
+        <button id="sendBtn" class="primary" type="submit">إرسال</button>
+      </form>
+    </div>
+  </section>
 
-  <div class="composer-wrap">
-    <div id="attachmentsBar" class="attachments-bar"></div>
-    <form id="form" class="composer">
-      <input id="fileInput" type="file" multiple hidden accept="image/*,audio/*,.pdf,.txt,.csv,.json,.js,.html,.css,.md" />
-      <button id="attachBtn" type="button" title="إرفاق صورة أو صوت أو ملف">📎</button>
-      <button id="micBtn" type="button" title="تسجيل صوتي">🎤</button>
-      <textarea id="input" placeholder="اكتب رسالتك أو أرفق صورة / صوت / ملف..."></textarea>
-      <button id="stopBtn" class="stop" type="button" style="display:none;">إيقاف</button>
-      <button id="sendBtn" class="primary" type="submit">إرسال</button>
-    </form>
-  </div>
+  <!-- استوديو توليد الصور المتطور -->
+  <section id="studioView" class="view-panel">
+    <div class="studio-scroll">
+      <div class="studio-container">
+        <div class="control-panel">
+          <div>
+            <div class="section-title">
+              <span>اكتب وصف الصورة (Prompt)</span>
+              <span class="section-subtitle">عربي أو إنجليزي</span>
+            </div>
+            <div class="prompt-box">
+              <textarea id="promptInput" placeholder="مثال: قلعة خيالية فوق جبل وقت الغروب، إضاءة سينمائية وتفاصيل واقعية فائقة..."></textarea>
+              <button type="button" class="enhance-btn" id="enhancePromptBtn" title="تحسين الوصف بالذكاء الاصطناعي">✨ تحسين ذكي</button>
+            </div>
+          </div>
 
-  <div id="imageModal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal image-modal">
-      <strong>🎨 مولّد الصور — Mohamed Emad AI</strong>
-      <label class="hint" for="imagePrompt">اكتب وصف الصورة بالتفصيل</label>
-      <textarea id="imagePrompt" placeholder="مثال: قلعة خيالية فوق جبل وقت الغروب، إضاءة سينمائية وتفاصيل واقعية..." style="min-height:100px;max-height:180px;width:100%;"></textarea>
-      <label class="hint" for="imageSize">أبعاد الصورة</label>
-      <select id="imageSize">
-        <option value="1024x1024">مربع — 1024 × 1024</option>
-        <option value="1536x1024">أفقي — 1536 × 1024</option>
-        <option value="1024x1536">رأسي — 1024 × 1536</option>
-        <option value="3840x2160">4K أفقي — 3840 × 2160</option>
-        <option value="2160x3840">4K رأسي — 2160 × 3840</option>
-      </select>
-      <label class="hint" for="imageQuality">جودة التوليد</label>
-      <select id="imageQuality">
-        <option value="max" selected>قصوى — MAX</option>
-        <option value="xhigh">عالية جداً — XHIGH</option>
-        <option value="high">عالية — HIGH</option>
-      </select>
-      <div id="imageStatus" class="hint" role="status"></div>
-      <div id="imageResultWrap" style="display:none;gap:8px;flex-direction:column;">
-        <img id="imageResult" alt="الصورة المولدة" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:#05070c;" />
-        <button id="downloadGeneratedImage" type="button" class="primary">⬇️ تنزيل الصورة</button>
-      </div>
-      <div class="row">
-        <button id="closeImageGenerator" type="button">إغلاق</button>
-        <button id="generateImageBtn" type="button" class="primary">✨ توليد الصورة</button>
+          <div>
+            <div class="section-title">
+              <span>الوصف السلبي (Negative Prompt)</span>
+              <span class="section-subtitle">اختياري</span>
+            </div>
+            <input type="text" id="negativePrompt" placeholder="مثال: تشويه، نصوص، جودة منخفضة، علامة مائية..." />
+          </div>
+
+          <div>
+            <div class="section-title"><span>النمط الفني (Art Style)</span></div>
+            <div class="style-grid" id="styleGrid">
+              <div class="style-item active" data-style="photorealistic"><span class="emoji">📸</span><span class="label">واقعي جداً</span></div>
+              <div class="style-item" data-style="cinematic"><span class="emoji">🎬</span><span class="label">سينمائي</span></div>
+              <div class="style-item" data-style="fantasy"><span class="emoji">🏰</span><span class="label">خيالي</span></div>
+              <div class="style-item" data-style="anime"><span class="emoji">🎌</span><span class="label">أنمي</span></div>
+              <div class="style-item" data-style="3d"><span class="emoji">🧊</span><span class="label">3D رندر</span></div>
+              <div class="style-item" data-style="cyberpunk"><span class="emoji">👾</span><span class="label">سايبربانك</span></div>
+              <div class="style-item" data-style="oilpainting"><span class="emoji">🎨</span><span class="label">زيتية</span></div>
+              <div class="style-item" data-style="conceptart"><span class="emoji">📐</span><span class="label">مفاهيمي</span></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title"><span>أبعاد الصورة (Aspect Ratio)</span></div>
+            <div class="aspect-grid" id="aspectGrid">
+              <div class="aspect-item active" data-ratio="1024x1024">
+                <div class="aspect-box" style="width:18px;height:18px;"></div>
+                <span>1:1 مربع</span>
+                <span class="aspect-desc">1024×1024</span>
+              </div>
+              <div class="aspect-item" data-ratio="1536x1024">
+                <div class="aspect-box" style="width:26px;height:17px;"></div>
+                <span>3:2 أفقي</span>
+                <span class="aspect-desc">1536×1024</span>
+              </div>
+              <div class="aspect-item" data-ratio="1024x1536">
+                <div class="aspect-box" style="width:17px;height:26px;"></div>
+                <span>2:3 رأسي</span>
+                <span class="aspect-desc">1024×1536</span>
+              </div>
+              <div class="aspect-item" data-ratio="1920x1080">
+                <div class="aspect-box" style="width:28px;height:16px;"></div>
+                <span>16:9 HD</span>
+                <span class="aspect-desc">1920×1080</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title"><span>محرك التوليد (Model Engine)</span></div>
+            <select id="engineSelect">
+              <option value="flux">Flux (أقصى جودة وتفاصيل)</option>
+              <option value="flux-realism">Flux Realism (واقعية فوتوغرافية)</option>
+              <option value="turbo">Turbo (توليد سريع جداً)</option>
+            </select>
+          </div>
+
+          <button type="button" class="primary" id="generateBtn" style="width:100%;padding:13px;font-size:15px;">
+            ✨ توليد الصورة الآن
+          </button>
+        </div>
+
+        <div class="preview-panel">
+          <div class="viewport-card">
+            <div class="viewport-header">
+              <strong id="statusTitle">لوحة المعاينة</strong>
+              <span id="statsInfo" class="hint"></span>
+            </div>
+            <div class="viewport-content">
+              <div class="empty-state" id="emptyState">
+                <div class="empty-icon">🎨</div>
+                <strong>مستعد للإبداع!</strong>
+                <p class="hint">اكتب وصفك بالعربي أو الإنجليزي، ويمكنك الضغط على «✨ تحسين ذكي» لتحويله لوصف فوتوغرافي احترافي.</p>
+              </div>
+              <div class="loading-state" id="loadingState">
+                <div class="spinner"></div>
+                <strong id="loadingText">جاري توليد الصورة...</strong>
+                <p class="hint">يستغرق الرسم عادةً من 5 إلى 20 ثانية حسب الدقة</p>
+              </div>
+              <img id="imageOutput" alt="الصورة المولدة" />
+              <div class="action-overlay" id="actionOverlay">
+                <button type="button" id="downloadBtn" class="primary">⬇️ تنزيل الصورة</button>
+                <button type="button" id="copyPromptBtn">📋 نسخ الوصف</button>
+                <button type="button" id="sendToChatBtn">💬 إرسال للشات</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="gallery-panel">
+            <div class="gallery-header">
+              <span>سجل الصور المولدة</span>
+              <span id="galleryCount" class="hint">0 صور</span>
+            </div>
+            <div class="gallery-strip" id="galleryStrip"></div>
+          </div>
+        </div>
       </div>
     </div>
-  </div>
+  </section>
 
+  <!-- نافذة إعدادات API -->
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <strong>إعدادات API</strong>
@@ -316,9 +641,9 @@
       <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
       <label class="hint">الموديل (الافتراضي الأسرع)</label>
       <select id="modelSelect">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (الأسرع)</option>
-        <option value="gemini-3.8-flash">gemini-3.8-flash</option>
+        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (الأسرع)</option>
         <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
       </select>
       <input id="customModelInput" type="text" placeholder="أو اكتب اسم موديل مخصص يدوياً" />
       <div class="hint" id="storageStatus"></div>
@@ -343,6 +668,11 @@
     let mediaRecorder = null;
     let audioChunks = [];
 
+    const tabChat = document.getElementById("tabChat");
+    const tabStudio = document.getElementById("tabStudio");
+    const chatView = document.getElementById("chatView");
+    const studioView = document.getElementById("studioView");
+
     const chatEl = document.getElementById("chat");
     const formEl = document.getElementById("form");
     const inputEl = document.getElementById("input");
@@ -359,6 +689,16 @@
     const attachBtn = document.getElementById("attachBtn");
     const micBtn = document.getElementById("micBtn");
     const attachmentsBar = document.getElementById("attachmentsBar");
+
+    function switchTab(mode) {
+      const isChat = mode === "chat";
+      chatView.classList.toggle("active", isChat);
+      studioView.classList.toggle("active", !isChat);
+      tabChat.classList.toggle("tab-active", isChat);
+      tabStudio.classList.toggle("tab-active", !isChat);
+    }
+    tabChat.onclick = () => switchTab("chat");
+    tabStudio.onclick = () => switchTab("studio");
 
     function readKey() {
       try { const v = localStorage.getItem(KEY_NAME); if (v) return v.trim(); } catch (_) {}
@@ -557,11 +897,9 @@
     if (savedKey) apiKeyInput.value = savedKey;
     try {
       const savedModel = localStorage.getItem(MODEL_NAME);
-      if (savedModel && savedModel !== "gemini-2.5-flash-lite") {
+      if (savedModel) {
         if ([...modelSelect.options].some(o => o.value === savedModel)) modelSelect.value = savedModel;
         else customModelInput.value = savedModel;
-      } else {
-        localStorage.setItem(MODEL_NAME, "gemini-3.5-flash-lite");
       }
     } catch (_) {}
     keyDot.classList.toggle("ok", Boolean(readKey()));
@@ -721,115 +1059,204 @@
       }
     });
 
-    // مولّد الصور المجاني المباشر
-    const imageModal = document.getElementById("imageModal");
-    const imagePromptEl = document.getElementById("imagePrompt");
-    const imageSizeEl = document.getElementById("imageSize");
-    const imageStatusEl = document.getElementById("imageStatus");
-    const imageResultWrap = document.getElementById("imageResultWrap");
-    const imageResultEl = document.getElementById("imageResult");
-    const generateImageBtn = document.getElementById("generateImageBtn");
-    let generatedImageUrl = "";
+    // ========== استوديو توليد الصور المتطور ==========
+    let selectedStyle = "photorealistic";
+    let selectedRatio = "1024x1024";
+    let historyImages = [];
+    let currentGeneratedUrl = "";
 
-    document.getElementById("openImageGenerator").onclick = () => {
-      imageModal.classList.add("open");
-      imageModal.setAttribute("aria-hidden", "false");
-      imageStatusEl.textContent = "";
-    };
+    const promptInput = document.getElementById("promptInput");
+    const negativePrompt = document.getElementById("negativePrompt");
+    const enhancePromptBtn = document.getElementById("enhancePromptBtn");
+    const generateBtn = document.getElementById("generateBtn");
+    const engineSelect = document.getElementById("engineSelect");
+    const emptyState = document.getElementById("emptyState");
+    const loadingState = document.getElementById("loadingState");
+    const loadingText = document.getElementById("loadingText");
+    const imageOutput = document.getElementById("imageOutput");
+    const actionOverlay = document.getElementById("actionOverlay");
+    const statusTitle = document.getElementById("statusTitle");
+    const statsInfo = document.getElementById("statsInfo");
+    const galleryStrip = document.getElementById("galleryStrip");
+    const galleryCount = document.getElementById("galleryCount");
 
-    document.getElementById("closeImageGenerator").onclick = () => {
-      imageModal.classList.remove("open");
-      imageModal.setAttribute("aria-hidden", "true");
-    };
-
-    imageModal.addEventListener("click", (event) => {
-      if (event.target === imageModal) {
-        imageModal.classList.remove("open");
-        imageModal.setAttribute("aria-hidden", "true");
-      }
+    document.querySelectorAll(".style-item").forEach(item => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".style-item").forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+        selectedStyle = item.dataset.style;
+      });
     });
 
-    document.getElementById("downloadGeneratedImage").onclick = async () => {
-      if (!generatedImageUrl) return;
+    document.querySelectorAll(".aspect-item").forEach(item => {
+      item.addEventListener("click", () => {
+        document.querySelectorAll(".aspect-item").forEach(i => i.classList.remove("active"));
+        item.classList.add("active");
+        selectedRatio = item.dataset.ratio;
+      });
+    });
+
+    async function enhanceWithGemini(rawPrompt) {
+      const key = readKey();
+      if (!key) return null;
+      const model = getModel();
       try {
-        const res = await fetch(generatedImageUrl);
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        const link = document.createElement("a");
-        link.href = blobUrl;
-        link.download = "mohamed-emad-ai-image.png";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        URL.revokeObjectURL(blobUrl);
-      } catch (_) {
-        window.open(generatedImageUrl, "_blank");
-      }
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              parts: [{ text: `Translate and expand this image prompt into a breathtaking, ultra-photorealistic, high-detail English prompt for Flux AI (max 50 words). Focus on natural lighting, textures, camera lens, and depth. Return ONLY the English prompt without quotes or intro: ${rawPrompt}` }]
+            }]
+          })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    enhancePromptBtn.onclick = async () => {
+      const raw = promptInput.value.trim();
+      if (!raw) { alert("اكتب وصف الصورة أولاً."); promptInput.focus(); return; }
+      if (!readKey()) { alert("أضف مفتاح Gemini API من الإعدادات لتفعيل التحسين الذكي."); return; }
+      enhancePromptBtn.disabled = true;
+      enhancePromptBtn.textContent = "⏳ جاري...";
+      const enhanced = await enhanceWithGemini(raw);
+      if (enhanced) promptInput.value = enhanced;
+      else alert("تعذر تحسين الوصف حالياً.");
+      enhancePromptBtn.disabled = false;
+      enhancePromptBtn.textContent = "✨ تحسين ذكي";
     };
 
-    generateImageBtn.onclick = async () => {
-      const rawPrompt = imagePromptEl.value.trim();
-      if (!rawPrompt) {
-        imageStatusEl.textContent = "اكتب وصف الصورة أولاً.";
-        imagePromptEl.focus();
-        return;
-      }
+    generateBtn.onclick = async () => {
+      const rawPrompt = promptInput.value.trim();
+      if (!rawPrompt) { alert("اكتب وصف الصورة أولاً."); promptInput.focus(); return; }
 
-      generateImageBtn.disabled = true;
-      generateImageBtn.textContent = "⏳ جاري التوليد...";
-      imageResultWrap.style.display = "none";
-      generatedImageUrl = "";
+      generateBtn.disabled = true;
+      generateBtn.textContent = "⏳ جاري التوليد...";
+      emptyState.style.display = "none";
+      imageOutput.style.display = "none";
+      actionOverlay.style.display = "none";
+      loadingState.style.display = "flex";
+      loadingText.textContent = "جاري تجهيز الوصف...";
+      statusTitle.textContent = "جاري الرسم...";
+      statsInfo.textContent = "";
 
+      const startedAt = performance.now();
       let finalPrompt = rawPrompt;
-      const apiKey = readKey();
-
-      if (apiKey) {
-        imageStatusEl.textContent = "جاري تحسين الوصف بالذكاء الاصطناعي...";
-        try {
-          const model = getModel();
-          const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [{
-                parts: [{ text: `Translate and expand this image prompt into a detailed, photorealistic, cinematic English image prompt (max 40 words, return ONLY the English prompt without quotes or intro): ${rawPrompt}` }]
-              }]
-            })
-          });
-          if (geminiRes.ok) {
-            const gData = await geminiRes.json();
-            const enhanced = gData?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-            if (enhanced) finalPrompt = enhanced;
-          }
-        } catch (_) {}
+      if (readKey()) {
+        const enhanced = await enhanceWithGemini(rawPrompt);
+        if (enhanced) finalPrompt = enhanced;
       }
 
-      imageStatusEl.textContent = "جاري رسم الصورة بأعلى جودة (Flux)...";
+      const styleModifiers = {
+        photorealistic: "ultra-photorealistic raw photo, shot on 35mm lens, realistic skin and surface textures, natural daylight, sharp focus, 8k",
+        cinematic: "cinematic film still, volumetric lighting, dramatic color grading, shallow depth of field, ultra-detailed, 8k",
+        fantasy: "epic fantasy concept art, ethereal glowing light, intricate details, vibrant atmosphere, masterpiece",
+        anime: "high-budget anime illustration, detailed background, clean cel shading, studio quality",
+        "3d": "hyper-detailed 3D render, unreal engine 5, octane render, soft studio global illumination",
+        cyberpunk: "cyberpunk neon city, rainy reflections, holographic lights, futuristic high-tech aesthetic",
+        oilpainting: "classic oil painting, rich textured brush strokes, warm gallery lighting, fine art",
+        conceptart: "epic digital concept art, atmospheric perspective, professional storytelling composition"
+      };
 
-      const [width, height] = imageSizeEl.value.split("x");
-      const seed = Math.floor(Math.random() * 1000000);
-      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true`;
+      let compositePrompt = finalPrompt;
+      if (styleModifiers[selectedStyle]) compositePrompt += `, ${styleModifiers[selectedStyle]}`;
+      const neg = negativePrompt.value.trim();
+      if (neg) compositePrompt += `, avoid: ${neg}`;
 
+      const [width, height] = selectedRatio.split("x");
+      const seed = Math.floor(Math.random() * 10000000);
+      const engine = engineSelect.value;
+      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(compositePrompt)}?width=${width}&height=${height}&seed=${seed}&model=${engine}&nologo=true`;
+
+      loadingText.textContent = `جاري رسم الصورة (${selectedRatio})...`;
       const imgLoader = new Image();
       imgLoader.onload = () => {
-        generatedImageUrl = url;
-        imageResultEl.src = url;
-        imageResultWrap.style.display = "flex";
-        imageStatusEl.textContent = "تم إنشاء الصورة بجودة عالية! يمكنك تنزيلها الآن.";
-        generateImageBtn.disabled = false;
-        generateImageBtn.textContent = "✨ توليد الصورة";
+        const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
+        currentGeneratedUrl = imageUrl;
+        loadingState.style.display = "none";
+        imageOutput.src = imageUrl;
+        imageOutput.style.display = "block";
+        actionOverlay.style.display = "flex";
+        statusTitle.textContent = "تم توليد الصورة بنجاح!";
+        statsInfo.textContent = `الوقت: ${secs}s • ${selectedRatio} • ${engine}`;
+        generateBtn.disabled = false;
+        generateBtn.textContent = "✨ توليد الصورة الآن";
+        addToHistory(imageUrl, rawPrompt);
       };
       imgLoader.onerror = () => {
-        imageStatusEl.textContent = "تعذر تحميل الصورة، انتظر 45 ثانية أو تأكد من الإنترنت وحاول مرة أخرى.";
-        generateImageBtn.disabled = false;
-        generateImageBtn.textContent = "✨ توليد الصورة";
+        loadingState.style.display = "none";
+        emptyState.style.display = "flex";
+        statusTitle.textContent = "تعذر توليد الصورة";
+        statsInfo.textContent = "تأكد من الإنترنت أو جرّب أبعاد 1024x1024";
+        generateBtn.disabled = false;
+        generateBtn.textContent = "✨ توليد الصورة الآن";
       };
-      imgLoader.src = url;
+      imgLoader.src = imageUrl;
     };
+
+    document.getElementById("downloadBtn").onclick = async () => {
+      if (!currentGeneratedUrl) return;
+      try {
+        const res = await fetch(currentGeneratedUrl);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = `mohamed-emad-ai-${Date.now()}.png`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+      } catch (_) {
+        window.open(currentGeneratedUrl, "_blank");
+      }
+    };
+
+    document.getElementById("copyPromptBtn").onclick = () => {
+      navigator.clipboard.writeText(promptInput.value);
+      const btn = document.getElementById("copyPromptBtn");
+      const old = btn.textContent;
+      btn.textContent = "✓ تم النسخ";
+      setTimeout(() => { btn.textContent = old; }, 1600);
+    };
+
+    document.getElementById("sendToChatBtn").onclick = () => {
+      if (!currentGeneratedUrl) return;
+      switchTab("chat");
+      addBubble("ai", `تم توليد هذه الصورة من استوديو الصور:\n${promptInput.value.trim()}`, [
+        { kind: "image", name: "صورة مولدة", previewUrl: currentGeneratedUrl }
+      ]);
+    };
+
+    function addToHistory(url, prompt) {
+      historyImages.unshift({ url, prompt });
+      if (historyImages.length > 12) historyImages.pop();
+      galleryStrip.innerHTML = "";
+      galleryCount.textContent = `${historyImages.length} صور`;
+      historyImages.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "gallery-item";
+        div.title = item.prompt;
+        const img = document.createElement("img");
+        img.src = item.url;
+        div.appendChild(img);
+        div.onclick = () => {
+          currentGeneratedUrl = item.url;
+          imageOutput.src = item.url;
+          promptInput.value = item.prompt;
+          emptyState.style.display = "none";
+          imageOutput.style.display = "block";
+          actionOverlay.style.display = "flex";
+          statusTitle.textContent = "معاينة من السجل";
+        };
+        galleryStrip.appendChild(div);
+      });
+    }
   </script>
 </body>
 </html>
-
-        <button id="clearKeyBtn" type="button">مسح المفتاح</button>
-        <button id="closeSettings" type="button">إغلاق</button>
-      </div>
