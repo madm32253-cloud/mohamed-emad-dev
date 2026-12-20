@@ -4,7 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mohamed Emad AI</title>
-  </style>
+  
+  <!-- أيقونة الموقع (Favicon) بصيغة SVG -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230e1626'/%3E%3Crect x='4' y='4' width='92' height='92' rx='20' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M26 70 V32 L50 54 L74 32 V70' fill='none' stroke='url(%23g)' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M50 14 L53 23 L62 26 L53 29 L50 38 L47 29 L38 26 L47 23 Z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+
+  <style>
     :root {
       --bg: #070b14;
       --panel: #0e1626;
@@ -40,6 +44,13 @@
       gap: 10px;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.28);
+    }
     .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--warn); }
     .dot.ok { background: var(--ok); }
     .actions { display: flex; gap: 8px; }
@@ -225,14 +236,26 @@
       header .actions { flex-wrap: wrap; }
       .image-modal { max-width: 100%; }
     }
-
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span id="keyDot" class="dot" title="حالة المفتاح"></span>
+      <!-- أيقونة الشعار داخل الهيدر -->
+      <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="Mohamed Emad AI Logo">
+        <defs>
+          <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="100%" stop-color="#8b5cf6"/>
+          </linearGradient>
+        </defs>
+        <rect width="100" height="100" rx="24" fill="#0e1626"/>
+        <rect x="4" y="4" width="92" height="92" rx="20" fill="none" stroke="url(#brandGrad)" stroke-width="5"/>
+        <path d="M26 70 V32 L50 54 L74 32 V70" fill="none" stroke="url(#brandGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M50 14 L53 23 L62 26 L53 29 L50 38 L47 29 L38 26 L47 23 Z" fill="#38bdf8"/>
+      </svg>
       <span>Mohamed Emad AI</span>
+      <span id="keyDot" class="dot" title="حالة المفتاح"></span>
     </div>
     <div class="actions">
       <button id="openImageGenerator" type="button">🎨 توليد الصور</button>
@@ -255,7 +278,6 @@
     </form>
   </div>
 
-
   <div id="imageModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal image-modal">
       <strong>🎨 مولّد الصور — Mohamed Emad AI</strong>
@@ -275,9 +297,6 @@
         <option value="xhigh">عالية جداً — XHIGH</option>
         <option value="high">عالية — HIGH</option>
       </select>
-      <label class="hint" for="imageApiUrl">رابط خادم توليد الصور (Backend URL)</label>
-      <input id="imageApiUrl" type="url" placeholder="https://your-backend.example.com/api/generate-image" dir="ltr" />
-      <div class="hint">مفتاح OpenAI يوضع على الخادم فقط، ولا تكتبه هنا.</div>
       <div id="imageStatus" class="hint" role="status"></div>
       <div id="imageResultWrap" style="display:none;gap:8px;flex-direction:column;">
         <img id="imageResult" alt="الصورة المولدة" style="width:100%;max-height:420px;object-fit:contain;border-radius:12px;border:1px solid var(--border);background:#05070c;" />
@@ -313,7 +332,7 @@
   <script>
     const KEY_NAME = "mohamed_emad_ai_key";
     const MODEL_NAME = "mohamed_emad_ai_model";
-    const MAX_INLINE_BYTES = 4 * 1024 * 1024; // 4MB للحفاظ على السرعة
+    const MAX_INLINE_BYTES = 4 * 1024 * 1024;
     const IDENTITY_REPLY = "أنا Mohamed Emad AI، وصانعي ومطوري هو محمد عماد (Mohamed Emad).";
 
     let memoryKey = "";
@@ -534,7 +553,6 @@
       }
     };
 
-    // تهيئة القيم
     const savedKey = readKey();
     if (savedKey) apiKeyInput.value = savedKey;
     try {
@@ -628,8 +646,8 @@
 
       const systemInstruction =
         "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار.";
-chatHistory.push({ role: "user", parts });
-if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+      chatHistory.push({ role: "user", parts });
+      if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
 
       try {
         const res = await fetch(url, {
@@ -682,9 +700,9 @@ if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
             } catch (_) {}
           }
         }
-if (fullText) {
-  chatHistory.push({ role: "model", parts: [{ text: fullText }] });
-}
+        if (fullText) {
+          chatHistory.push({ role: "model", parts: [{ text: fullText }] });
+        }
 
         const totalSec = ((performance.now() - startedAt) / 1000).toFixed(1);
         aiBubble.meta.textContent = `الموديل: ${model} • أول كلمة: ${firstTokenMs ?? 0}ms • الإجمالي: ${totalSec}s`;
@@ -703,24 +721,15 @@ if (fullText) {
       }
     });
 
-        // مولّد الصور المجاني المباشر (بدون خادم)
+    // مولّد الصور المجاني المباشر
     const imageModal = document.getElementById("imageModal");
     const imagePromptEl = document.getElementById("imagePrompt");
     const imageSizeEl = document.getElementById("imageSize");
-    const imageQualityEl = document.getElementById("imageQuality");
-    const imageApiUrlEl = document.getElementById("imageApiUrl");
     const imageStatusEl = document.getElementById("imageStatus");
     const imageResultWrap = document.getElementById("imageResultWrap");
     const imageResultEl = document.getElementById("imageResult");
     const generateImageBtn = document.getElementById("generateImageBtn");
     let generatedImageUrl = "";
-
-    // إخفاء حقل رابط الخادم لأنه لم يعد مطلوباً
-    if (imageApiUrlEl) {
-      imageApiUrlEl.style.display = "none";
-      if (imageApiUrlEl.previousElementSibling) imageApiUrlEl.previousElementSibling.style.display = "none";
-      if (imageApiUrlEl.nextElementSibling) imageApiUrlEl.nextElementSibling.style.display = "none";
-    }
 
     document.getElementById("openImageGenerator").onclick = () => {
       imageModal.classList.add("open");
@@ -758,7 +767,7 @@ if (fullText) {
       }
     };
 
-       generateImageBtn.onclick = async () => {
+    generateImageBtn.onclick = async () => {
       const rawPrompt = imagePromptEl.value.trim();
       if (!rawPrompt) {
         imageStatusEl.textContent = "اكتب وصف الصورة أولاً.";
@@ -774,11 +783,11 @@ if (fullText) {
       let finalPrompt = rawPrompt;
       const apiKey = readKey();
 
-      // إذا كان مفتاح Gemini موجوداً، سيترجم ويحسّن الوصف تلقائياً للحصول على أفضل جودة
       if (apiKey) {
         imageStatusEl.textContent = "جاري تحسين الوصف بالذكاء الاصطناعي...";
         try {
-          const geminiRes = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+          const model = getModel();
+          const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
@@ -799,8 +808,7 @@ if (fullText) {
 
       const [width, height] = imageSizeEl.value.split("x");
       const seed = Math.floor(Math.random() * 1000000);
-      const base = "https://pollinations.ai" + "/prompt/";
-      const url = base + encodeURIComponent(finalPrompt) + `?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true`;
+      const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(finalPrompt)}?width=${width}&height=${height}&seed=${seed}&model=flux&nologo=true`;
 
       const imgLoader = new Image();
       imgLoader.onload = () => {
@@ -818,28 +826,10 @@ if (fullText) {
       };
       imgLoader.src = url;
     };
-    // رسم أيقونة التطبيق تلقائياً
-    (function() {
-      const c = document.createElement("canvas");
-      c.width = 64; c.height = 64;
-      const ctx = c.getContext("2d");
-      const g = ctx.createLinearGradient(0, 0, 64, 64);
-      g.addColorStop(0, "#38bdf8");
-      g.addColorStop(1, "#8b5cf6");
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, 64, 64, 16);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 38px Arial";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText("M", 32, 35);
-      const link = document.createElement("link");
-      link.rel = "icon";
-      link.href = c.toDataURL("image/png");
-      document.head.appendChild(link);
-    })();
   </script>
 </body>
 </html>
+
+        <button id="clearKeyBtn" type="button">مسح المفتاح</button>
+        <button id="closeSettings" type="button">إغلاق</button>
+      </div>
