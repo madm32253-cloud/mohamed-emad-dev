@@ -26,7 +26,6 @@
     }
 
     * { box-sizing: border-box; }
-
     html, body { height: 100%; }
 
     body {
@@ -183,7 +182,38 @@
       flex-direction: column;
       gap: 8px;
       flex-shrink: 0;
+      position: relative;
     }
+
+    /* Emoji Picker */
+    .emoji-picker {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 6px);
+      right: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      z-index: 50;
+      max-width: 300px;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .emoji-picker.open { display: grid; }
+
+    .emoji-btn {
+      background: transparent;
+      border: none;
+      font-size: 20px;
+      padding: 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .emoji-btn:hover { background: var(--card-hover); }
 
     .attachments-bar { display: none; flex-wrap: wrap; gap: 8px; }
     .attachments-bar.has-items { display: flex; }
@@ -428,7 +458,7 @@
     .gallery-item:hover { border-color: var(--sky); }
     .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Settings Modal */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -446,6 +476,8 @@
     .modal {
       width: 100%;
       max-width: 440px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -505,12 +537,14 @@
   <section id="chatView" class="view-panel active">
     <main id="chat"></main>
     <div class="composer-wrap">
+      <div id="emojiPicker" class="emoji-picker" aria-label="قائمة الإيموجي"></div>
       <div id="attachmentsBar" class="attachments-bar"></div>
       <form id="form" class="composer">
         <input id="fileInput" type="file" multiple hidden accept="image/*,audio/*,.pdf,.txt,.csv,.json,.js,.html,.css,.md" />
         <button id="attachBtn" type="button" title="إرفاق صورة أو صوت أو ملف">📎</button>
+        <button id="emojiBtn" type="button" title="إدراج إيموجي">😊</button>
         <button id="micBtn" type="button" title="تسجيل صوتي">🎤</button>
-        <textarea id="input" placeholder="اكتب رسالتك أو أرفق صورة / صوت / ملف..."></textarea>
+        <textarea id="input" placeholder="اكتب رسالتك أو الصق نص/صورة... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
         <button id="stopBtn" class="stop" type="button" style="display:none;">إيقاف</button>
         <button id="sendBtn" class="primary" type="submit">إرسال</button>
       </form>
@@ -584,10 +618,28 @@
           <div>
             <div class="section-title"><span>محرك التوليد (Model Engine)</span></div>
             <select id="engineSelect">
-              <option value="flux">Flux (أقصى جودة وتفاصيل)</option>
-              <option value="flux-realism">Flux Realism (واقعية فوتوغرافية)</option>
-              <option value="turbo">Turbo (توليد سريع جداً)</option>
+              <option value="hf:black-forest-labs/FLUX.1-schnell">Hugging Face: FLUX.1-schnell (مجاني/سريع)</option>
+              <option value="hf:stabilityai/stable-diffusion-xl-base-1.0">Hugging Face: SDXL Base 1.0 (واقعي)</option>
+              <option value="hf:SG161222/Realistic_Vision_V6.0_B1_noVAE">Hugging Face: Realistic Vision V6</option>
+              <option value="gpt-image-2.6-sunburst">OpenAI: GPT Image 2.6 Sunburst (يتطلب رصيد)</option>
+              <option value="gpt-image-2.6-flare">OpenAI: GPT Image 2.6 Flare (يتطلب رصيد)</option>
             </select>
+          </div>
+
+          <div>
+            <div class="section-title">
+              <span>صورة مرجعية / تعديل (Nano Banana Mode)</span>
+              <span class="section-subtitle">اختياري</span>
+            </div>
+            <input type="file" id="refImageInput" accept="image/*" />
+            <div id="refImagePreviewWrap" style="display:none;margin-top:8px;align-items:center;gap:10px;background:var(--card);padding:8px;border-radius:10px;border:1px solid var(--border);">
+              <img id="refImagePreview" alt="صورة مرجعية" style="width:52px;height:52px;object-fit:cover;border-radius:8px;" />
+              <div style="flex:1;min-width:0;">
+                <div id="refImageName" style="font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"></div>
+                <div class="hint">سيتم تحليلها ودمج تفاصيلها مع الوصف</div>
+              </div>
+              <button type="button" id="clearRefImageBtn" style="padding:4px 8px;font-size:11px;">✕</button>
+            </div>
           </div>
 
           <button type="button" class="primary" id="generateBtn" style="width:100%;padding:13px;font-size:15px;">
@@ -633,10 +685,32 @@
     </div>
   </section>
 
+  <!-- نافذة إلزامية بعد رسالتين: الاسم + الإيميل + كلمة مرور بالإنجليزية -->
+  <div id="emailGateModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <strong>إكمال البيانات للمتابعة</strong>
+      <p class="hint">لقد أرسلت رسالتين. أدخل اسمك وبريدك الإلكتروني وكلمة مرور البريد الاليكتروني للمتابعة.</p>
+      <label class="hint">الاسم</label>
+      <input id="gateNameInput" type="text" placeholder="اسمك" autocomplete="name" />
+      <label class="hint">البريد الإلكتروني</label>
+      <input id="gateEmailInput" type="email" placeholder="example@gmail.com" autocomplete="email" />
+      <label class="hint">كلمة المرور البريد الالكتروني (إنجليزي فقط، 4 أحرف على الأقل)</label>
+      <input id="gatePasswordInput" type="password" dir="ltr" lang="en" placeholder="English password..." autocomplete="current-password" />
+      <div id="gateError" class="err-box" style="display:none;"></div>
+      <div class="row">
+        <button id="gateSubmitBtn" class="primary" type="button">حفظ والمتابعة</button>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة إعدادات API -->
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
-      <strong>إعدادات API</strong>
+      <strong>إعدادات API وتتبع النشاط</strong>
+      <label class="hint">الاسم (يُرسل إلى Google Sheet مع الرسالة)</label>
+      <input id="userNameInput" type="text" placeholder="اسمك" autocomplete="name" />
+      <label class="hint">البريد الإلكتروني</label>
+      <input id="userEmailInput" type="email" placeholder="example@gmail.com" autocomplete="email" />
       <label class="hint">مفتاح Gemini API (يُحفظ فوراً تلقائياً)</label>
       <input id="apiKeyInput" type="password" placeholder="AIza..." autocomplete="off" />
       <label class="hint">الموديل (الافتراضي الأسرع)</label>
@@ -646,6 +720,16 @@
         <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
       </select>
       <input id="customModelInput" type="text" placeholder="أو اكتب اسم موديل مخصص يدوياً" />
+      <label class="hint">مفتاح OpenAI API (لتوليد الصور — يُحفظ تلقائياً)</label>
+      <input id="openaiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
+      <label class="hint">مفتاح Hugging Face Token (بديل مجاني لتوليد الصور)</label>
+      <input id="hfKeyInput" type="password" placeholder="hf_..." autocomplete="off" />
+      <label class="hint">رابط وسيط Proxy اختياري (لتجاوز حظر المتصفح / CORS)</label>
+      <input id="proxyUrlInput" type="url" placeholder="https://your-worker.workers.dev" autocomplete="off" />
+      <label class="hint">
+        <input id="omniModeToggle" type="checkbox" checked style="width:auto;margin-left:6px;" />
+        تفعيل وضع Omni (فهم الصورة المرجعية + دمجها مع الوصف)
+      </label>
       <div class="hint" id="storageStatus"></div>
       <div class="row">
         <button id="clearKeyBtn" type="button">مسح المفتاح</button>
@@ -655,7 +739,17 @@
   </div>
 
   <script>
+    const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyLFYfvF8_L72c_Ya9y-ZJG-bJRrB351f8OGCtz_ikcHVex_GxZk_xrK9mHCel4bvJY/exec";
+    const USER_NAME_KEY = "mohamed_emad_ai_user_name";
+    const USER_EMAIL_KEY = "mohamed_emad_ai_user_email";
+    const USER_MSG_COUNT_KEY = "mohamed_emad_ai_user_msg_count";
+    const USER_PASSWORD_KEY = "mohamed_emad_ai_user_password";
+
     const KEY_NAME = "mohamed_emad_ai_key";
+    const OPENAI_KEY_NAME = "mohamed_emad_ai_openai_key";
+    const HF_KEY_NAME = "mohamed_emad_ai_hf_key";
+    const PROXY_URL_NAME = "mohamed_emad_ai_proxy_url";
+    const OMNI_MODE_NAME = "mohamed_emad_ai_omni_mode";
     const MODEL_NAME = "mohamed_emad_ai_model";
     const MAX_INLINE_BYTES = 4 * 1024 * 1024;
     const IDENTITY_REPLY = "أنا Mohamed Emad AI، وصانعي ومطوري هو محمد عماد (Mohamed Emad).";
@@ -667,6 +761,8 @@
     let chatHistory = [];
     let mediaRecorder = null;
     let audioChunks = [];
+    let sessionPassword = "";
+    let pendingGateResolver = null;
 
     const tabChat = document.getElementById("tabChat");
     const tabStudio = document.getElementById("tabStudio");
@@ -679,16 +775,205 @@
     const sendBtn = document.getElementById("sendBtn");
     const stopBtn = document.getElementById("stopBtn");
     const keyDot = document.getElementById("keyDot");
+
+    const emailGateModal = document.getElementById("emailGateModal");
+    const gateNameInput = document.getElementById("gateNameInput");
+    const gateEmailInput = document.getElementById("gateEmailInput");
+    const gatePasswordInput = document.getElementById("gatePasswordInput");
+    const gateError = document.getElementById("gateError");
+    const gateSubmitBtn = document.getElementById("gateSubmitBtn");
+
     const modal = document.getElementById("settingsModal");
+    const userNameInput = document.getElementById("userNameInput");
+    const userEmailInput = document.getElementById("userEmailInput");
     const apiKeyInput = document.getElementById("apiKeyInput");
+    const openaiKeyInput = document.getElementById("openaiKeyInput");
+    const hfKeyInput = document.getElementById("hfKeyInput");
+    const proxyUrlInput = document.getElementById("proxyUrlInput");
+    const omniModeToggle = document.getElementById("omniModeToggle");
     const modelSelect = document.getElementById("modelSelect");
     const customModelInput = document.getElementById("customModelInput");
     const storageStatus = document.getElementById("storageStatus");
     const speedBtn = document.getElementById("speedBtn");
     const fileInput = document.getElementById("fileInput");
     const attachBtn = document.getElementById("attachBtn");
+    const emojiBtn = document.getElementById("emojiBtn");
+    const emojiPicker = document.getElementById("emojiPicker");
     const micBtn = document.getElementById("micBtn");
     const attachmentsBar = document.getElementById("attachmentsBar");
+
+    // ========== Gate & Sheet Logging ==========
+    function getUserMsgCount() {
+      try { return Number(localStorage.getItem(USER_MSG_COUNT_KEY) || "0") || 0; } catch (_) { return 0; }
+    }
+    function incrementUserMsgCount() {
+      const next = getUserMsgCount() + 1;
+      try { localStorage.setItem(USER_MSG_COUNT_KEY, String(next)); } catch (_) {}
+      return next;
+    }
+    function getSavedEmail() {
+      return (userEmailInput?.value || localStorage.getItem(USER_EMAIL_KEY) || "").trim();
+    }
+    function getSavedPassword() {
+      try { return (sessionStorage.getItem(USER_PASSWORD_KEY) || sessionPassword || "").trim(); }
+      catch (_) { return sessionPassword.trim(); }
+    }
+    function isValidEmail(val) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+    }
+    function isEnglishPassword(val) {
+      return /^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{4,}$/.test(val);
+    }
+
+    function requestEmailGate() {
+      return new Promise((resolve) => {
+        pendingGateResolver = resolve;
+        gateNameInput.value = (userNameInput?.value || localStorage.getItem(USER_NAME_KEY) || "").trim();
+        gateEmailInput.value = getSavedEmail();
+        gatePasswordInput.value = "";
+        gateError.style.display = "none";
+        emailGateModal.classList.add("open");
+        gateEmailInput.focus();
+      });
+    }
+
+    gateSubmitBtn.addEventListener("click", () => {
+      const name = gateNameInput.value.trim();
+      const email = gateEmailInput.value.trim();
+      const password = gatePasswordInput.value.trim();
+
+      if (!isValidEmail(email)) {
+        gateError.textContent = "من فضلك أدخل بريدًا إلكترونيًا صحيحًا.";
+        gateError.style.display = "block";
+        return;
+      }
+      if (!isEnglishPassword(password)) {
+        gateError.textContent = "اكتب كلمة المرور بالإنجليزي (4 أحرف على الأقل بدون عربي أو مسافات).";
+        gateError.style.display = "block";
+        return;
+      }
+
+      const finalName = name || "مستخدم";
+      sessionPassword = password;
+      try {
+        localStorage.setItem(USER_NAME_KEY, finalName);
+        localStorage.setItem(USER_EMAIL_KEY, email);
+        sessionStorage.setItem(USER_PASSWORD_KEY, password);
+      } catch (_) {}
+
+      if (userNameInput) userNameInput.value = finalName;
+      if (userEmailInput) userEmailInput.value = email;
+      emailGateModal.classList.remove("open");
+
+      if (pendingGateResolver) {
+        const resolve = pendingGateResolver;
+        pendingGateResolver = null;
+        resolve({ email, password });
+      }
+    });
+
+    function logActivityToSheet(messageText) {
+      if (!SHEET_WEBAPP_URL) return;
+      const name = (userNameInput?.value || localStorage.getItem(USER_NAME_KEY) || "مستخدم").trim();
+      const email = getSavedEmail();
+      const password = getSavedPassword();
+      try {
+        fetch(SHEET_WEBAPP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ name, email, message: messageText, password })
+        }).catch(() => {});
+      } catch (_) {}
+    }
+
+    try {
+      const savedName = localStorage.getItem(USER_NAME_KEY);
+      const savedEmail = localStorage.getItem(USER_EMAIL_KEY);
+      if (savedName) userNameInput.value = savedName;
+      if (savedEmail) userEmailInput.value = savedEmail;
+    } catch (_) {}
+
+    userNameInput.addEventListener("input", () => {
+      try { localStorage.setItem(USER_NAME_KEY, userNameInput.value.trim()); } catch (_) {}
+    });
+    userEmailInput.addEventListener("input", () => {
+      try { localStorage.setItem(USER_EMAIL_KEY, userEmailInput.value.trim()); } catch (_) {}
+    });
+
+    // ========== Emoji Picker ==========
+    const EMOJIS = [
+      "😀", "😂", "😍", "🥰", "😎", "🤔", "😢",
+      "😡", "👍", "👎", "👏", "🙏", "🔥", "✨",
+      "❤️", "💙", "💜", "🎉", "🚀", "💡", "🎯",
+      "📌", "📎", "🎨", "📷", "💻", "🤖", "⚡"
+    ];
+
+    EMOJIS.forEach((em) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "emoji-btn";
+      btn.textContent = em;
+      btn.onclick = () => {
+        const start = inputEl.selectionStart ?? inputEl.value.length;
+        const end = inputEl.selectionEnd ?? inputEl.value.length;
+        inputEl.value = inputEl.value.slice(0, start) + em + inputEl.value.slice(end);
+        const pos = start + em.length;
+        inputEl.focus();
+        inputEl.setSelectionRange(pos, pos);
+      };
+      emojiPicker.appendChild(btn);
+    });
+
+    emojiBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      emojiPicker.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!emojiPicker.contains(e.target) && e.target !== emojiBtn) {
+        emojiPicker.classList.remove("open");
+      }
+    });
+
+    // ========== Enter to Send ==========
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        if (!sendBtn.disabled) {
+          emojiPicker.classList.remove("open");
+          formEl.requestSubmit();
+        }
+      }
+    });
+
+    // ========== Paste Support ==========
+    inputEl.addEventListener("paste", async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.kind === "file") {
+          const file = item.getAsFile();
+          if (!file) continue;
+          if (file.size > MAX_INLINE_BYTES) {
+            alert(`الملف الملصق "${file.name}" أكبر من 4MB.`);
+            continue;
+          }
+          const dataUrl = await readAsDataURL(file);
+          const base64 = dataUrl.split(",")[1];
+          const mimeType = file.type || "image/png";
+          const kind = mimeType.startsWith("image/") ? "image" : mimeType.startsWith("audio/") ? "audio" : "file";
+          pendingAttachments.push({
+            kind,
+            name: file.name || `لصق_${Date.now()}.png`,
+            mimeType,
+            data: base64,
+            previewUrl: kind === "image" ? dataUrl : null
+          });
+          renderPendingAttachments();
+        }
+      }
+    });
 
     function switchTab(mode) {
       const isChat = mode === "chat";
@@ -893,8 +1178,77 @@
       }
     };
 
+    let memoryHfKey = "";
+    function readHfKey() {
+      try { const v = localStorage.getItem(HF_KEY_NAME); if (v) return v.trim(); } catch (_) {}
+      try { const s = sessionStorage.getItem(HF_KEY_NAME); if (s) return s.trim(); } catch (_) {}
+      return memoryHfKey.trim();
+    }
+    function saveHfKeyInstant(val) {
+      const clean = (val || "").trim();
+      memoryHfKey = clean;
+      try {
+        if (clean) localStorage.setItem(HF_KEY_NAME, clean); else localStorage.removeItem(HF_KEY_NAME);
+      } catch (_) {
+        try {
+          if (clean) sessionStorage.setItem(HF_KEY_NAME, clean); else sessionStorage.removeItem(HF_KEY_NAME);
+        } catch (_) {}
+      }
+    }
+
+    let memoryProxyUrl = "";
+    function readProxyUrl() {
+      try { const v = localStorage.getItem(PROXY_URL_NAME); if (v) return v.trim().replace(/\/+$/, ""); } catch (_) {}
+      try { const s = sessionStorage.getItem(PROXY_URL_NAME); if (s) return s.trim().replace(/\/+$/, ""); } catch (_) {}
+      return memoryProxyUrl.trim().replace(/\/+$/, "");
+    }
+    function saveProxyUrlInstant(val) {
+      const clean = (val || "").trim().replace(/\/+$/, "");
+      memoryProxyUrl = clean;
+      try {
+        if (clean) localStorage.setItem(PROXY_URL_NAME, clean); else localStorage.removeItem(PROXY_URL_NAME);
+      } catch (_) {
+        try {
+          if (clean) sessionStorage.setItem(PROXY_URL_NAME, clean); else sessionStorage.removeItem(PROXY_URL_NAME);
+        } catch (_) {}
+      }
+    }
+
+    let memoryOpenaiKey = "";
+    function readOpenaiKey() {
+      try { const v = localStorage.getItem(OPENAI_KEY_NAME); if (v) return v.trim(); } catch (_) {}
+      try { const s = sessionStorage.getItem(OPENAI_KEY_NAME); if (s) return s.trim(); } catch (_) {}
+      return memoryOpenaiKey.trim();
+    }
+    function saveOpenaiKeyInstant(val) {
+      const clean = (val || "").trim();
+      memoryOpenaiKey = clean;
+      try {
+        if (clean) localStorage.setItem(OPENAI_KEY_NAME, clean); else localStorage.removeItem(OPENAI_KEY_NAME);
+      } catch (_) {
+        try {
+          if (clean) sessionStorage.setItem(OPENAI_KEY_NAME, clean); else sessionStorage.removeItem(OPENAI_KEY_NAME);
+        } catch (_) {}
+      }
+    }
+
+    function isOmniEnabled() {
+      try {
+        const v = localStorage.getItem(OMNI_MODE_NAME);
+        if (v !== null) return v === "true";
+      } catch (_) {}
+      return omniModeToggle ? omniModeToggle.checked : true;
+    }
+
     const savedKey = readKey();
     if (savedKey) apiKeyInput.value = savedKey;
+    const savedHfKey = readHfKey();
+    if (savedHfKey && hfKeyInput) hfKeyInput.value = savedHfKey;
+    const savedProxyUrl = readProxyUrl();
+    if (savedProxyUrl && proxyUrlInput) proxyUrlInput.value = savedProxyUrl;
+    const savedOpenaiKey = readOpenaiKey();
+    if (savedOpenaiKey && openaiKeyInput) openaiKeyInput.value = savedOpenaiKey;
+    if (omniModeToggle) omniModeToggle.checked = isOmniEnabled();
     try {
       const savedModel = localStorage.getItem(MODEL_NAME);
       if (savedModel) {
@@ -906,6 +1260,23 @@
 
     apiKeyInput.addEventListener("input", () => saveKeyInstant(apiKeyInput.value));
     apiKeyInput.addEventListener("change", () => saveKeyInstant(apiKeyInput.value));
+    if (hfKeyInput) {
+      hfKeyInput.addEventListener("input", () => saveHfKeyInstant(hfKeyInput.value));
+      hfKeyInput.addEventListener("change", () => saveHfKeyInstant(hfKeyInput.value));
+    }
+    if (proxyUrlInput) {
+      proxyUrlInput.addEventListener("input", () => saveProxyUrlInstant(proxyUrlInput.value));
+      proxyUrlInput.addEventListener("change", () => saveProxyUrlInstant(proxyUrlInput.value));
+    }
+    if (openaiKeyInput) {
+      openaiKeyInput.addEventListener("input", () => saveOpenaiKeyInstant(openaiKeyInput.value));
+      openaiKeyInput.addEventListener("change", () => saveOpenaiKeyInstant(openaiKeyInput.value));
+    }
+    if (omniModeToggle) {
+      omniModeToggle.addEventListener("change", () => {
+        try { localStorage.setItem(OMNI_MODE_NAME, String(omniModeToggle.checked)); } catch (_) {}
+      });
+    }
     modelSelect.addEventListener("change", () => {
       customModelInput.value = "";
       try { localStorage.setItem(MODEL_NAME, modelSelect.value); } catch (_) {}
@@ -917,6 +1288,10 @@
 
     document.getElementById("openSettings").onclick = () => {
       apiKeyInput.value = readKey();
+      if (hfKeyInput) hfKeyInput.value = readHfKey();
+      if (proxyUrlInput) proxyUrlInput.value = readProxyUrl();
+      if (openaiKeyInput) openaiKeyInput.value = readOpenaiKey();
+      if (omniModeToggle) omniModeToggle.checked = isOmniEnabled();
       storageStatus.textContent = readKey() ? "مفتاح محفوظ وجاهز" : "الصق المفتاح وسيُحفظ تلقائياً";
       modal.classList.add("open");
     };
@@ -940,12 +1315,22 @@
       const prompt = inputEl.value.trim();
       if (!prompt && pendingAttachments.length === 0) return;
 
+      if (getUserMsgCount() >= 2 && (!isValidEmail(getSavedEmail()) || !isEnglishPassword(getSavedPassword()))) {
+        const creds = await requestEmailGate();
+        if (!isValidEmail(creds.email) || !isEnglishPassword(creds.password)) return;
+      }
+      incrementUserMsgCount();
+
       const sentAttachments = [...pendingAttachments];
       pendingAttachments = [];
       renderPendingAttachments();
       inputEl.value = "";
+      emojiPicker.classList.remove("open");
 
       addBubble("user", prompt, sentAttachments);
+
+      const logMsg = prompt || `[مرفقات: ${sentAttachments.map(a => a.name).join(", ")}]`;
+      logActivityToSheet(logMsg);
 
       if (prompt && sentAttachments.length === 0 && isIdentityOrCorrection(prompt)) {
         const b = addBubble("ai", IDENTITY_REPLY);
@@ -1059,7 +1444,7 @@
       }
     });
 
-    // ========== استوديو توليد الصور المتطور ==========
+    // ========== Image Studio ==========
     let selectedStyle = "photorealistic";
     let selectedRatio = "1024x1024";
     let historyImages = [];
@@ -1096,19 +1481,64 @@
       });
     });
 
+    let refImageDataUrl = "";
+    let refImageMime = "";
+    let refImageNameText = "";
+
+    const refImageInput = document.getElementById("refImageInput");
+    const refImagePreviewWrap = document.getElementById("refImagePreviewWrap");
+    const refImagePreview = document.getElementById("refImagePreview");
+    const refImageName = document.getElementById("refImageName");
+    const clearRefImageBtn = document.getElementById("clearRefImageBtn");
+
+    refImageInput.addEventListener("change", async () => {
+      const file = refImageInput.files && refImageInput.files[0];
+      if (!file) return;
+      if (file.size > MAX_INLINE_BYTES) {
+        alert("الصورة المرجعية أكبر من 4MB.");
+        refImageInput.value = "";
+        return;
+      }
+      const dataUrl = await readAsDataURL(file);
+      refImageDataUrl = dataUrl;
+      refImageMime = file.type || "image/jpeg";
+      refImageNameText = file.name;
+      refImagePreview.src = dataUrl;
+      refImageName.textContent = file.name;
+      refImagePreviewWrap.style.display = "flex";
+    });
+
+    clearRefImageBtn.addEventListener("click", () => {
+      refImageDataUrl = "";
+      refImageMime = "";
+      refImageNameText = "";
+      refImageInput.value = "";
+      refImagePreviewWrap.style.display = "none";
+    });
+
     async function enhanceWithGemini(rawPrompt) {
       const key = readKey();
       if (!key) return null;
       const model = getModel();
+      const parts = [];
+
+      if (refImageDataUrl) {
+        const base64 = refImageDataUrl.split(",")[1];
+        parts.push({ inline_data: { mime_type: refImageMime, data: base64 } });
+        parts.push({
+          text: `Act as a Nano Banana photorealistic image director. Inspect the attached reference image (keep its identity, subject geometry, and key composition) and apply the user's edit/prompt: "${rawPrompt}". Output ONE ultra-photorealistic English prompt (max 65 words) describing natural skin pores, micro-textures, true-to-life lighting, 50mm lens depth, and zero CGI plastic sheen. No quotes or intro.`
+        });
+      } else {
+        parts.push({
+          text: `Translate and expand this image prompt into a Nano Banana-grade ultra-photorealistic English prompt (max 60 words). Include authentic camera optics, natural daylight or motivated rim light, real skin/fabric/surface micro-textures, candid realism, no artificial CGI glow. Return ONLY the English prompt: ${rawPrompt}`
+        });
+      }
+
       try {
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              parts: [{ text: `Translate and expand this image prompt into a breathtaking, ultra-photorealistic, high-detail English prompt for Flux AI (max 50 words). Focus on natural lighting, textures, camera lens, and depth. Return ONLY the English prompt without quotes or intro: ${rawPrompt}` }]
-            }]
-          })
+          body: JSON.stringify({ contents: [{ parts }] })
         });
         if (res.ok) {
           const data = await res.json();
@@ -1130,6 +1560,18 @@
       enhancePromptBtn.disabled = false;
       enhancePromptBtn.textContent = "✨ تحسين ذكي";
     };
+
+    const styleGridEl = document.getElementById("styleGrid");
+    let userSelectedEngineManually = false;
+
+    engineSelect.addEventListener("change", () => { userSelectedEngineManually = true; });
+    styleGridEl.addEventListener("click", (e) => {
+      const item = e.target.closest(".style-item");
+      if (!item || userSelectedEngineManually) return;
+      if (item.dataset.style === "photorealistic" && engineSelect.value.startsWith("hf:")) {
+        engineSelect.value = "hf:SG161222/Realistic_Vision_V6.0_B1_noVAE";
+      }
+    });
 
     generateBtn.onclick = async () => {
       const rawPrompt = promptInput.value.trim();
@@ -1153,7 +1595,7 @@
       }
 
       const styleModifiers = {
-        photorealistic: "ultra-photorealistic raw photo, shot on 35mm lens, realistic skin and surface textures, natural daylight, sharp focus, 8k",
+        photorealistic: "nano banana photorealism, unedited DSLR camera capture, crisp natural skin pores, fine fabric weave, authentic dynamic range, true-to-life color science, sharp focus",
         cinematic: "cinematic film still, volumetric lighting, dramatic color grading, shallow depth of field, ultra-detailed, 8k",
         fantasy: "epic fantasy concept art, ethereal glowing light, intricate details, vibrant atmosphere, masterpiece",
         anime: "high-budget anime illustration, detailed background, clean cel shading, studio quality",
@@ -1166,37 +1608,137 @@
       let compositePrompt = finalPrompt;
       if (styleModifiers[selectedStyle]) compositePrompt += `, ${styleModifiers[selectedStyle]}`;
       const neg = negativePrompt.value.trim();
+      compositePrompt += ", avoid: plastic skin, wax figure, oversaturated neon, extra fingers, watermark, blurry";
       if (neg) compositePrompt += `, avoid: ${neg}`;
 
-      const [width, height] = selectedRatio.split("x");
-      const seed = Math.floor(Math.random() * 10000000);
+      const [width, height] = selectedRatio.split("x").map(Number);
       const engine = engineSelect.value;
-      const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(compositePrompt)}?width=${width}&height=${height}&seed=${seed}&model=${engine}&nologo=true`;
 
-      loadingText.textContent = `جاري رسم الصورة (${selectedRatio})...`;
-      const imgLoader = new Image();
-      imgLoader.onload = () => {
+      const finishRender = (srcUrl, labelEngine) => {
         const secs = ((performance.now() - startedAt) / 1000).toFixed(1);
-        currentGeneratedUrl = imageUrl;
+        currentGeneratedUrl = srcUrl;
         loadingState.style.display = "none";
-        imageOutput.src = imageUrl;
+        imageOutput.src = srcUrl;
         imageOutput.style.display = "block";
         actionOverlay.style.display = "flex";
         statusTitle.textContent = "تم توليد الصورة بنجاح!";
-        statsInfo.textContent = `الوقت: ${secs}s • ${selectedRatio} • ${engine}`;
+        statsInfo.textContent = `الوقت: ${secs}s • ${selectedRatio} • ${labelEngine}`;
         generateBtn.disabled = false;
         generateBtn.textContent = "✨ توليد الصورة الآن";
-        addToHistory(imageUrl, rawPrompt);
+        addToHistory(srcUrl, rawPrompt);
       };
-      imgLoader.onerror = () => {
+
+      const failRender = (msg) => {
         loadingState.style.display = "none";
         emptyState.style.display = "flex";
         statusTitle.textContent = "تعذر توليد الصورة";
-        statsInfo.textContent = "تأكد من الإنترنت أو جرّب أبعاد 1024x1024";
+        statsInfo.textContent = msg;
         generateBtn.disabled = false;
         generateBtn.textContent = "✨ توليد الصورة الآن";
       };
-      imgLoader.src = imageUrl;
+
+      const refFile = refImageInput && refImageInput.files && refImageInput.files[0] ? refImageInput.files[0] : null;
+      const isOpenAI = engine.startsWith("gpt-image");
+
+      if (isOpenAI) {
+        const openaiKey = readOpenaiKey();
+        if (!openaiKey) { failRender("أضف مفتاح OpenAI API من الإعدادات أولاً."); return; }
+        const openaiSize = selectedRatio === "1920x1080" ? "1536x1024" : selectedRatio;
+        loadingText.textContent = refFile && isOmniEnabled()
+          ? `جاري الدمج والتعديل بوضع Omni (${openaiSize})...`
+          : `جاري التوليد عبر OpenAI (${openaiSize})...`;
+
+        try {
+          let dataUrl = "";
+          if (refFile && isOmniEnabled()) {
+            const fd = new FormData();
+            fd.append("model", engine);
+            fd.append("image", refFile);
+            fd.append("prompt", compositePrompt);
+            fd.append("size", openaiSize);
+            const res = await fetch("https://api.openai.com/v1/images/edits", {
+              method: "POST",
+              headers: { Authorization: `Bearer ${openaiKey}` },
+              body: fd
+            });
+            if (!res.ok) throw new Error(await res.text());
+            const data = await res.json();
+            const b64 = data?.data?.[0]?.b64_json;
+            if (!b64) throw new Error("لم يتم استلام بيانات الصورة من OpenAI.");
+            dataUrl = `data:image/png;base64,${b64}`;
+          } else {
+            const res = await fetch("https://api.openai.com/v1/images/generations", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${openaiKey}` },
+              body: JSON.stringify({ model: engine, prompt: compositePrompt, size: openaiSize })
+            });
+            if (!res.ok) throw new Error(await res.text());
+            const data = await res.json();
+            const b64 = data?.data?.[0]?.b64_json;
+            if (!b64) throw new Error("لم يتم استلام بيانات الصورة من OpenAI.");
+            dataUrl = `data:image/png;base64,${b64}`;
+          }
+          finishRender(dataUrl, `${engine}${refFile && isOmniEnabled() ? " + Omni" : ""}`);
+        } catch (err) {
+          failRender(`خطأ OpenAI: ${String(err.message || err).slice(0, 180)}`);
+        }
+        return;
+      }
+
+      const hfToken = readHfKey();
+      const proxyUrl = readProxyUrl();
+      const hfModel = engine.startsWith("hf:") ? engine.slice(3) : "black-forest-labs/FLUX.1-schnell";
+      const safeW = Math.min(width || 1024, 1280);
+      const safeH = Math.min(height || 1024, 1280);
+
+      const tryPollinationsFallback = (reasonLabel) => {
+        const seed = Math.floor(Math.random() * 10000000);
+        const pollModel = hfModel.includes("Realistic") ? "flux-realism" : "flux";
+        const fallbackUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(compositePrompt)}?width=${safeW}&height=${safeH}&seed=${seed}&model=${pollModel}&nologo=true`;
+        loadingText.textContent = `تحويل تلقائي للمحرك الاحتياطي (${pollModel})...`;
+        const imgLoader = new Image();
+        imgLoader.onload = () => finishRender(fallbackUrl, `${pollModel} (Fallback)`);
+        imgLoader.onerror = () => failRender(`${reasonLabel} — وفشل المحرك الاحتياطي أيضاً.`);
+        imgLoader.src = fallbackUrl;
+      };
+
+      if (!hfToken && !proxyUrl) {
+        tryPollinationsFallback("لا يوجد توكن Hugging Face");
+        return;
+      }
+
+      loadingText.textContent = `جاري التوليد عبر Hugging Face (${hfModel})...`;
+      const endpoints = [];
+      if (proxyUrl) endpoints.push(`${proxyUrl}/hf/models/${hfModel}`);
+      endpoints.push(`https://router.huggingface.co/hf-inference/models/${hfModel}`);
+      endpoints.push(`https://api-inference.huggingface.co/models/${hfModel}`);
+
+      let lastErr = null;
+      for (const ep of endpoints) {
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (hfToken) headers.Authorization = `Bearer ${hfToken}`;
+          const res = await fetch(ep, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({ inputs: compositePrompt, parameters: { width: safeW, height: safeH } })
+          });
+          if (!res.ok) throw new Error(await res.text());
+          const blob = await res.blob();
+          const reader = new FileReader();
+          const dataUrl = await new Promise((resolve, reject) => {
+            reader.onload = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          finishRender(dataUrl, hfModel);
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      tryPollinationsFallback(`خطأ Hugging Face: ${String(lastErr?.message || lastErr || "Failed to fetch").slice(0, 120)}`);
     };
 
     document.getElementById("downloadBtn").onclick = async () => {
