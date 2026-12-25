@@ -9,6 +9,12 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='mg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='%230e1626'/%3E%3Crect x='5' y='5' width='90' height='90' rx='22' fill='none' stroke='url(%23mg)' stroke-width='3.5' opacity='0.85'/%3E%3Cpath d='M23 72 V30 L50 56 L77 30 V72' fill='none' stroke='url(%23mg)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='22' r='5.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
 
   <style>
+    @property --ai-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
     :root {
       --bg: #070b14;
       --panel: #0e1626;
@@ -23,6 +29,77 @@
       --warn: #f59e0b;
       --err: #ef4444;
       --border: rgba(148, 163, 184, 0.2);
+      --user-bubble: #1d4ed8;
+      --user-text: #ffffff;
+      --code-bg: #060b16;
+      --code-head: rgba(30, 41, 59, 0.85);
+      --link: #7dd3fc;
+      --hero-bg: var(--panel);
+      --hero-border: rgba(56, 189, 248, 0.28);
+      --hero-shimmer: rgba(255, 255, 255, 0.08);
+      --ai-conic: conic-gradient(
+        from var(--ai-angle),
+        #38bdf8,
+        #8b5cf6,
+        #ec4899,
+        #f59e0b,
+        #22c55e,
+        #38bdf8
+      );
+      --ai-conic-static: conic-gradient(
+        #38bdf8,
+        #8b5cf6,
+        #ec4899,
+        #f59e0b,
+        #22c55e,
+        #38bdf8
+      );
+      --ai-glow: rgba(139, 92, 246, 0.28);
+    }
+
+    body.light {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --card: #f1f5f9;
+      --card-hover: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --sky: #0b57d0;
+      --violet: #0b57d0;
+      --accent: #0b57d0;
+      --border: rgba(15, 23, 42, 0.12);
+      --user-bubble: #e8f0fe;
+      --user-text: #0f172a;
+      --code-bg: #f1f5f9;
+      --code-head: #e2e8f0;
+      --link: #0b57d0;
+      --hero-bg: #ffffff;
+      --hero-border: rgba(15, 23, 42, 0.1);
+      --hero-shimmer: transparent;
+      --ai-conic: conic-gradient(
+        from var(--ai-angle),
+        #4285f4,
+        #9b72cb,
+        #d96570,
+        #38bdf8,
+        #4285f4
+      );
+      --ai-conic-static: conic-gradient(
+        #4285f4,
+        #9b72cb,
+        #d96570,
+        #38bdf8,
+        #4285f4
+      );
+      --ai-glow: rgba(66, 133, 244, 0.18);
+    }
+
+    @keyframes aiRingSpin {
+      to { --ai-angle: 360deg; }
+    }
+
+    @keyframes aiFallbackSpin {
+      to { transform: rotate(360deg); }
     }
 
     * { box-sizing: border-box; }
@@ -43,13 +120,16 @@
       direction: rtl;
     }
 
+    body.light {
+      background: var(--bg);
+    }
+
     header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       padding: 10px 16px;
-      background: rgba(14, 22, 38, 0.85);
-      backdrop-filter: blur(12px);
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
       gap: 10px;
       flex-shrink: 0;
@@ -64,6 +144,11 @@
       border-radius: 11px;
       filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));
       animation: logoFloat 3.2s ease-in-out infinite;
+    }
+
+    body.light .brand-icon {
+      filter: none;
+      animation: none;
     }
 
     @keyframes logoFloat {
@@ -100,7 +185,8 @@
     button.primary { background: var(--accent); color: #fff; border: none; font-weight: 700; }
     button.primary:hover:not(:disabled) { opacity: 0.94; }
     button.tab-active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); }
-    button.stop { background: #7f1d1d; border-color: var(--err); }
+    body.light button.tab-active { background: rgba(11, 87, 208, 0.1); color: #0b57d0; border-color: #0b57d0; }
+    button.stop { background: #7f1d1d; border-color: var(--err); color: #fff; }
     button.recording {
       background: rgba(239, 68, 68, 0.25);
       border-color: var(--err);
@@ -123,22 +209,27 @@
       padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
     }
 
+    /* كارت الترحيب مع إطار ألوان دوّار */
     .welcome-hero {
       align-self: center;
       width: 100%;
       max-width: 680px;
       padding: 16px 18px;
       border-radius: 18px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(139, 92, 246, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.28);
+      position: relative;
+      isolation: isolate;
+      border: 2px solid transparent;
+      background:
+        linear-gradient(var(--hero-bg), var(--hero-bg)) padding-box,
+        var(--ai-conic) border-box;
+      box-shadow: 0 8px 26px var(--ai-glow);
       display: flex;
       align-items: center;
       gap: 14px;
-      animation: heroIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-      position: relative;
+      animation: heroIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, aiRingSpin 4.5s linear infinite;
       overflow: hidden;
       flex-shrink: 0;
     }
@@ -147,10 +238,18 @@
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.08) 50%, transparent 75%);
+      background: linear-gradient(110deg, transparent 25%, var(--hero-shimmer) 50%, transparent 75%);
       transform: translateX(-120%);
       animation: shimmer 3.8s ease-in-out infinite;
       pointer-events: none;
+    }
+
+    body.light .welcome-hero {
+      box-shadow: 0 4px 18px var(--ai-glow);
+    }
+
+    body.light .welcome-hero::after {
+      display: none;
     }
 
     @keyframes heroIn {
@@ -179,6 +278,13 @@
       animation: pulseGlow 2.4s ease-in-out infinite;
     }
 
+    body.light .welcome-badge {
+      background: #e8f0fe;
+      color: #0b57d0;
+      box-shadow: none;
+      animation: none;
+    }
+
     @keyframes pulseGlow {
       0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
       50% { box-shadow: 0 0 26px rgba(139, 92, 246, 0.6); }
@@ -200,29 +306,75 @@
       animation: msgPop 0.28s ease-out both;
     }
 
+    body.light .msg { animation: none; }
+
     @keyframes msgPop {
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    .msg.user { align-self: flex-start; background: #1d4ed8; }
+    .msg.user { align-self: flex-start; background: var(--user-bubble); color: var(--user-text); }
+
+    /* فقاعة رد الذكاء الاصطناعي مع إطار ألوان دوّار */
     .msg.ai {
       align-self: flex-end;
-      background: var(--card);
-      border: 1px solid var(--border);
+      position: relative;
+      isolation: isolate;
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(var(--card), var(--card)) padding-box,
+        var(--ai-conic) border-box;
+      box-shadow: 0 4px 18px var(--ai-glow);
       font-variant-emoji: emoji;
       line-height: 1.75;
+      animation: aiRingSpin 6.5s linear infinite;
+    }
+
+    .msg.ai.is-streaming {
+      animation: aiRingSpin 2.2s linear infinite;
+      box-shadow: 0 6px 24px var(--ai-glow);
+    }
+
+    /* Fallback للمتصفحات القديمة التي لا تدعم @property */
+    @supports not (syntax: "<angle>") {
+      .welcome-hero,
+      .msg.ai {
+        overflow: hidden;
+        border: 1.5px solid var(--border);
+        background: var(--card);
+      }
+      .welcome-hero { background: var(--hero-bg); }
+      .welcome-hero::before,
+      .msg.ai::before {
+        content: "";
+        position: absolute;
+        inset: -80%;
+        background: var(--ai-conic-static);
+        animation: aiFallbackSpin 5s linear infinite;
+        z-index: -2;
+        opacity: 0.55;
+      }
+      .welcome-hero::after,
+      .msg.ai::after {
+        content: "";
+        position: absolute;
+        inset: 2px;
+        border-radius: inherit;
+        background: var(--card);
+        z-index: -1;
+      }
+      .welcome-hero::after { background: var(--hero-bg); }
+      .msg.ai.is-streaming::before { animation-duration: 2.2s; }
     }
 
     .msg.ai a.chat-link {
-      color: #7dd3fc;
+      color: var(--link);
       text-decoration: underline;
       text-underline-offset: 3px;
       font-weight: 700;
       direction: ltr;
       unicode-bidi: isolate;
     }
-    .msg.ai a.chat-link:hover { color: var(--sky); }
 
     .msg.ai .body { white-space: normal; }
     .msg.ai .md-p { margin: 0 0 8px; white-space: pre-wrap; }
@@ -231,7 +383,7 @@
     .msg.ai .md-ul { margin: 4px 0 8px; padding-right: 20px; }
     .msg.ai .md-ul li { margin-bottom: 4px; }
     .msg.ai code.inline-code {
-      background: rgba(15, 23, 42, 0.85);
+      background: var(--code-bg);
       border: 1px solid var(--border);
       padding: 1px 6px;
       border-radius: 6px;
@@ -245,7 +397,7 @@
       border-radius: 10px;
       overflow: hidden;
       border: 1px solid var(--border);
-      background: #060b16;
+      background: var(--code-bg);
       direction: ltr;
       text-align: left;
     }
@@ -254,7 +406,7 @@
       justify-content: space-between;
       align-items: center;
       padding: 6px 10px;
-      background: rgba(30, 41, 59, 0.85);
+      background: var(--code-head);
       font-size: 11px;
       color: var(--muted);
     }
@@ -266,10 +418,10 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 12.5px;
       line-height: 1.5;
-      color: #e2e8f0;
+      color: var(--text);
     }
     .msg-toolbar { display: flex; gap: 6px; margin-top: 6px; }
-    .copy-msg-btn { padding: 3px 8px; font-size: 11px; border-radius: 7px; background: rgba(14, 22, 38, 0.7); }
+    .copy-msg-btn { padding: 3px 8px; font-size: 11px; border-radius: 7px; background: var(--panel); }
 
     .thinking-dots {
       display: inline-flex;
@@ -285,8 +437,8 @@
       background: var(--sky);
       animation: dotBounce 1.1s infinite ease-in-out;
     }
-    .thinking-dots span:nth-child(2) { animation-delay: 0.18s; background: #7dd3fc; }
-    .thinking-dots span:nth-child(3) { animation-delay: 0.36s; background: var(--violet); }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.18s; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.36s; }
 
     @keyframes dotBounce {
       0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
@@ -298,14 +450,14 @@
       max-width: 240px;
       max-height: 180px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      border: 1px solid var(--border);
     }
 
     .chip-static {
       font-size: 12px;
       padding: 4px 8px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(148, 163, 184, 0.16);
     }
 
     .msg .meta, .meta {
@@ -322,14 +474,15 @@
       margin-top: 8px;
       padding: 8px 10px;
       border-radius: 10px;
-      background: rgba(239, 68, 68, 0.16);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #b91c1c;
       font-size: 13px;
       direction: ltr;
       text-align: left;
       unicode-bidi: isolate;
     }
+    body:not(.light) .err-box { color: #fecaca; }
 
     .composer-wrap {
       background: var(--panel);
@@ -351,7 +504,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 8px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
       z-index: 50;
       max-width: 300px;
       grid-template-columns: repeat(7, 1fr);
@@ -380,7 +533,7 @@
 
     .att-chip img { width: 26px; height: 26px; object-fit: cover; border-radius: 6px; }
     .att-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .att-chip button { padding: 0 5px; font-size: 12px; border: none; background: transparent; color: #fca5a5; }
+    .att-chip button { padding: 0 5px; font-size: 12px; border: none; background: transparent; color: #ef4444; }
 
     .composer { display: flex; gap: 8px; align-items: flex-end; }
 
@@ -410,7 +563,7 @@
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
-      background: #05080f;
+      background: var(--code-bg);
       border-radius: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
@@ -434,8 +587,7 @@
     }
 
     .control-panel {
-      background: rgba(14, 22, 38, 0.72);
-      backdrop-filter: blur(14px);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 16px;
@@ -462,8 +614,8 @@
       position: absolute;
       bottom: 8px;
       left: 8px;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: var(--card);
+      border: 1px solid var(--border);
       color: var(--sky);
       font-size: 11px;
       padding: 4px 10px;
@@ -489,7 +641,7 @@
     .style-item:hover, .aspect-item:hover { border-color: var(--sky); background: var(--card-hover); }
     .style-item.active, .aspect-item.active {
       border-color: var(--sky);
-      background: rgba(56, 189, 248, 0.16);
+      background: rgba(11, 87, 208, 0.12);
       color: var(--sky);
     }
 
@@ -503,7 +655,7 @@
 
     .viewport-card {
       flex: 1;
-      background: rgba(14, 22, 38, 0.72);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 18px;
       display: flex;
@@ -529,7 +681,7 @@
       justify-content: center;
       padding: 18px;
       position: relative;
-      background: #05080f;
+      background: var(--code-bg);
     }
 
     .empty-state, .loading-state {
@@ -547,8 +699,8 @@
       width: 66px;
       height: 66px;
       border-radius: 50%;
-      background: rgba(56, 189, 248, 0.08);
-      border: 1px dashed rgba(56, 189, 248, 0.35);
+      background: var(--card);
+      border: 1px dashed var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -558,9 +710,8 @@
     .spinner {
       width: 50px;
       height: 50px;
-      border: 4px solid rgba(56, 189, 248, 0.14);
+      border: 4px solid var(--border);
       border-top-color: var(--sky);
-      border-right-color: var(--violet);
       border-radius: 50%;
       animation: spin 0.95s linear infinite;
     }
@@ -573,7 +724,7 @@
       border-radius: 12px;
       object-fit: contain;
       display: none;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
     }
 
     .action-overlay {
@@ -583,15 +734,14 @@
       gap: 8px;
       flex-wrap: wrap;
       justify-content: center;
-      background: rgba(14, 22, 38, 0.9);
+      background: var(--panel);
       padding: 8px 12px;
       border-radius: 12px;
       border: 1px solid var(--border);
-      backdrop-filter: blur(8px);
     }
 
     .gallery-panel {
-      background: rgba(14, 22, 38, 0.72);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 10px 14px;
@@ -624,8 +774,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(5px);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
@@ -692,6 +841,7 @@
     <div class="actions">
       <button id="tabChat" type="button" class="tab-active">💬 المحادثة</button>
       <button id="tabStudio" type="button">🎨 استوديو الصور</button>
+      <button id="themeBtn" type="button" title="تبديل الوضع النهاري / الليلي">☀️ نهاري</button>
       <button id="speedBtn" type="button">⚡ سريع</button>
       <button id="openSettings" type="button">⚙️ الإعدادات</button>
     </div>
@@ -702,7 +852,7 @@
       <div class="welcome-hero" id="welcomeHero">
         <div class="welcome-badge">M</div>
         <div>
-          <div class="welcome-title">أهلاً بك في Mohamed Emad AI ✨</div>
+          <div class="welcome-title">أهلاً بك في Mohamed Emad AI</div>
           <div class="welcome-sub">اسألني، ارفق صورة أو ملفاً، أو التقط صورة بالكاميرا.</div>
         </div>
       </div>
@@ -932,6 +1082,7 @@
     const USER_EMAIL_KEY = "mohamed_emad_ai_user_email";
     const USER_MSG_COUNT_KEY = "mohamed_emad_ai_user_msg_count";
     const USER_PASSWORD_KEY = "mohamed_emad_ai_user_password";
+    const THEME_KEY = "mohamed_emad_ai_theme";
 
     const KEY_NAME = "mohamed_emad_ai_key";
     const OPENAI_KEY_NAME = "mohamed_emad_ai_openai_key";
@@ -940,7 +1091,7 @@
     const OMNI_MODE_NAME = "mohamed_emad_ai_omni_mode";
     const MODEL_NAME = "mohamed_emad_ai_model";
     const MAX_INLINE_BYTES = 4 * 1024 * 1024;
-    const IDENTITY_REPLY = "أنا Mohamed Emad AI 🤖، وصانعي ومطوري هو محمد عماد (Mohamed Emad) ✨.";
+    const IDENTITY_REPLY = "أنا Mohamed Emad AI، وصانعي ومطوري هو محمد عماد (Mohamed Emad).";
 
     let memoryKey = "";
     let activeController = null;
@@ -957,6 +1108,7 @@
 
     const tabChat = document.getElementById("tabChat");
     const tabStudio = document.getElementById("tabStudio");
+    const themeBtn = document.getElementById("themeBtn");
     const chatView = document.getElementById("chatView");
     const studioView = document.getElementById("studioView");
 
@@ -1001,6 +1153,24 @@
     const switchCameraBtn = document.getElementById("switchCameraBtn");
     const capturePhotoBtn = document.getElementById("capturePhotoBtn");
     const closeCameraBtn = document.getElementById("closeCameraBtn");
+
+    function applyTheme(mode) {
+      const isLight = mode === "light";
+      document.body.classList.toggle("light", isLight);
+      themeBtn.textContent = isLight ? "🌙 ليلي" : "☀️ نهاري";
+      try { localStorage.setItem(THEME_KEY, isLight ? "light" : "dark"); } catch (_) {}
+    }
+
+    let initialTheme = "light";
+    try {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === "dark" || savedTheme === "light") initialTheme = savedTheme;
+    } catch (_) {}
+    applyTheme(initialTheme);
+
+    themeBtn.onclick = () => {
+      applyTheme(document.body.classList.contains("light") ? "dark" : "light");
+    };
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1718,7 +1888,10 @@
 
       const apiKey = readKey();
       const aiBubble = addThinkingBubble("يفكر الآن");
+      aiBubble.div.classList.add("is-streaming");
+
       if (!apiKey) {
+        aiBubble.div.classList.remove("is-streaming");
         aiBubble.body.textContent = "";
         showError(aiBubble, "أضف مفتاح Gemini API من زر الإعدادات أولاً.");
         return;
@@ -1814,6 +1987,7 @@
         }
       } finally {
         clearTimeout(timeoutId);
+        aiBubble.div.classList.remove("is-streaming");
         setBusy(false);
       }
     });
