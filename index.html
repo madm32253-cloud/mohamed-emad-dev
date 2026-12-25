@@ -42,7 +42,6 @@
       direction: rtl;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -113,11 +112,9 @@
       50% { opacity: 0.65; }
     }
 
-    /* Views */
     .view-panel { flex: 1; display: none; flex-direction: column; min-height: 0; }
     .view-panel.active { display: flex; }
 
-    /* Chat View */
     main#chat {
       flex: 1;
       overflow-y: auto;
@@ -127,7 +124,6 @@
       gap: 12px;
     }
 
-    /* Animated Welcome Banner */
     .welcome-hero {
       align-self: center;
       width: 100%;
@@ -215,7 +211,63 @@
       line-height: 1.75;
     }
 
-    /* Thinking dots animation */
+    .msg.ai a.chat-link {
+      color: #7dd3fc;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .msg.ai a.chat-link:hover { color: var(--sky); }
+
+    .msg.ai .body { white-space: normal; }
+    .msg.ai .md-p { margin: 0 0 8px; white-space: pre-wrap; }
+    .msg.ai .md-p:last-child { margin-bottom: 0; }
+    .msg.ai .md-h { margin: 10px 0 6px; font-weight: 800; color: var(--sky); }
+    .msg.ai .md-ul { margin: 4px 0 8px; padding-right: 20px; }
+    .msg.ai .md-ul li { margin-bottom: 4px; }
+    .msg.ai code.inline-code {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .code-block {
+      margin: 8px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #060b16;
+      direction: ltr;
+      text-align: left;
+    }
+    .code-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 10px;
+      background: rgba(30, 41, 59, 0.85);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .code-copy-btn { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
+    .code-block pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .msg-toolbar { display: flex; gap: 6px; margin-top: 6px; }
+    .copy-msg-btn { padding: 3px 8px; font-size: 11px; border-radius: 7px; background: rgba(14, 22, 38, 0.7); }
+
     .thinking-dots {
       display: inline-flex;
       align-items: center;
@@ -247,11 +299,7 @@
     }
 
     .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .msg-actions a, .msg-actions button {
-      font-size: 11px;
-      padding: 5px 10px;
-      text-decoration: none;
-    }
+    .msg-actions a, .msg-actions button { font-size: 11px; padding: 5px 10px; text-decoration: none; }
 
     .chip-static {
       font-size: 12px;
@@ -294,7 +342,6 @@
       position: relative;
     }
 
-    /* Emoji Picker */
     .emoji-picker {
       display: none;
       position: absolute;
@@ -313,15 +360,7 @@
 
     .emoji-picker.open { display: grid; }
 
-    .emoji-btn {
-      background: transparent;
-      border: none;
-      font-size: 20px;
-      padding: 6px;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
+    .emoji-btn { background: transparent; border: none; font-size: 20px; padding: 6px; border-radius: 8px; cursor: pointer; }
     .emoji-btn:hover { background: var(--card-hover); }
 
     .attachments-bar { display: none; flex-wrap: wrap; gap: 8px; }
@@ -367,7 +406,6 @@
       font-size: 15px;
     }
 
-    /* Camera Preview */
     .camera-stage {
       position: relative;
       width: 100%;
@@ -384,7 +422,6 @@
     .camera-stage video { width: 100%; height: 100%; object-fit: cover; }
     .camera-stage video.mirrored { transform: scaleX(-1); }
 
-    /* Image Studio View */
     .studio-scroll { flex: 1; overflow-y: auto; padding: 16px; }
 
     .studio-container {
@@ -584,7 +621,6 @@
     .gallery-item:hover { border-color: var(--sky); }
     .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -621,19 +657,13 @@
       header { flex-wrap: wrap; }
     }
 
-    @media (max-width: 560px) {
-      header .actions { flex-wrap: wrap; }
-    }
-
-    @media (max-width: 520px) {
-      .style-grid, .aspect-grid { grid-template-columns: repeat(2, 1fr); }
-    }
+    @media (max-width: 560px) { header .actions { flex-wrap: wrap; } }
+    @media (max-width: 520px) { .style-grid, .aspect-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <!-- أيقونة الهيدر - حرف M عصري -->
       <svg class="brand-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Mohamed Emad AI M Logo">
         <defs>
           <linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -660,7 +690,6 @@
     </div>
   </header>
 
-  <!-- واجهة المحادثة الكاملة -->
   <section id="chatView" class="view-panel active">
     <main id="chat">
       <div class="welcome-hero" id="welcomeHero">
@@ -688,7 +717,6 @@
     </div>
   </section>
 
-  <!-- نافذة الكاميرا المباشرة -->
   <div id="cameraModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <div class="section-title">
@@ -708,7 +736,6 @@
     </div>
   </div>
 
-  <!-- استوديو توليد الصور المتطور -->
   <section id="studioView" class="view-panel">
     <div class="studio-scroll">
       <div class="studio-container">
@@ -842,7 +869,6 @@
     </div>
   </section>
 
-  <!-- نافذة إلزامية بعد رسالتين: الاسم + الإيميل + كلمة مرور بالإنجليزية -->
   <div id="emailGateModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <strong>إكمال البيانات للمتابعة</strong>
@@ -860,7 +886,6 @@
     </div>
   </div>
 
-  <!-- نافذة إعدادات API -->
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <strong>إعدادات API وتتبع النشاط</strong>
@@ -922,7 +947,6 @@
     let pendingGateResolver = null;
     let lastImageAttachment = null;
 
-    // Camera state
     let cameraStream = null;
     let cameraFacingMode = "environment";
 
@@ -974,7 +998,98 @@
     const capturePhotoBtn = document.getElementById("capturePhotoBtn");
     const closeCameraBtn = document.getElementById("closeCameraBtn");
 
-    // ========== Gate & Sheet Logging ==========
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatInlineMd(text) {
+      let out = escapeHtml(text);
+      out = out.replace(/`([^`\n]+)`/g, '<code class="inline-code">$1</code>');
+      out = out.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>");
+      out = out.replace(
+        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a class="chat-link" href="$2" target="_blank" rel="noopener noreferrer">$1 ↗</a>'
+      );
+      out = out.replace(
+        /(^|[\s(>])(https?:\/\/[^\s<)]+)/g,
+        '$1<a class="chat-link" href="$2" target="_blank" rel="noopener noreferrer">$2 ↗</a>'
+      );
+      return out;
+    }
+
+    function renderMarkdownInto(container, rawText) {
+      container.innerHTML = "";
+      const text = String(rawText || "");
+      const codeSplit = text.split(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g);
+
+      for (let i = 0; i < codeSplit.length; i += 3) {
+        const prose = codeSplit[i] || "";
+        if (prose.trim()) {
+          const lines = prose.split("\n");
+          let listEl = null;
+          for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) { listEl = null; continue; }
+            if (/^#{1,3}\s+/.test(trimmed)) {
+              listEl = null;
+              const h = document.createElement("div");
+              h.className = "md-h";
+              h.innerHTML = formatInlineMd(trimmed.replace(/^#{1,3}\s+/, ""));
+              container.appendChild(h);
+            } else if (/^[-*•]\s+/.test(trimmed)) {
+              if (!listEl) {
+                listEl = document.createElement("ul");
+                listEl.className = "md-ul";
+                container.appendChild(listEl);
+              }
+              const li = document.createElement("li");
+              li.innerHTML = formatInlineMd(trimmed.replace(/^[-*•]\s+/, ""));
+              listEl.appendChild(li);
+            } else {
+              listEl = null;
+              const p = document.createElement("div");
+              p.className = "md-p";
+              p.innerHTML = formatInlineMd(line);
+              container.appendChild(p);
+            }
+          }
+        }
+
+        if (i + 2 < codeSplit.length) {
+          const lang = (codeSplit[i + 1] || "code").trim();
+          const codeBody = codeSplit[i + 2] || "";
+          const block = document.createElement("div");
+          block.className = "code-block";
+
+          const head = document.createElement("div");
+          head.className = "code-head";
+          const langSpan = document.createElement("span");
+          langSpan.textContent = lang;
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "code-copy-btn";
+          copyBtn.textContent = "📋 نسخ الكود";
+          copyBtn.onclick = () => {
+            navigator.clipboard?.writeText(codeBody).catch(() => {});
+            copyBtn.textContent = "✓ تم النسخ";
+            setTimeout(() => { copyBtn.textContent = "📋 نسخ الكود"; }, 1400);
+          };
+          head.append(langSpan, copyBtn);
+
+          const pre = document.createElement("pre");
+          const codeEl = document.createElement("code");
+          codeEl.textContent = codeBody;
+          pre.appendChild(codeEl);
+          block.append(head, pre);
+          container.appendChild(block);
+        }
+      }
+    }
+
     function getUserMsgCount() {
       try { return Number(localStorage.getItem(USER_MSG_COUNT_KEY) || "0") || 0; } catch (_) { return 0; }
     }
@@ -990,12 +1105,8 @@
       try { return (sessionStorage.getItem(USER_PASSWORD_KEY) || sessionPassword || "").trim(); }
       catch (_) { return sessionPassword.trim(); }
     }
-    function isValidEmail(val) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-    }
-    function isEnglishPassword(val) {
-      return /^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{4,}$/.test(val);
-    }
+    function isValidEmail(val) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val); }
+    function isEnglishPassword(val) { return /^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{4,}$/.test(val); }
 
     function requestEmailGate() {
       return new Promise((resolve) => {
@@ -1075,7 +1186,6 @@
       try { localStorage.setItem(USER_EMAIL_KEY, userEmailInput.value.trim()); } catch (_) {}
     });
 
-    // ========== Emoji Picker ==========
     const EMOJIS = [
       "😀", "😂", "😍", "🥰", "😎", "🤔", "😢",
       "😡", "👍", "👎", "👏", "🙏", "🔥", "✨",
@@ -1110,7 +1220,6 @@
       }
     });
 
-    // ========== Enter to Send ==========
     inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey) {
         e.preventDefault();
@@ -1121,7 +1230,6 @@
       }
     });
 
-    // ========== Paste Support ==========
     inputEl.addEventListener("paste", async (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -1149,7 +1257,6 @@
       }
     });
 
-    // ========== Camera Controls ==========
     function stopCameraStream() {
       if (cameraStream) {
         cameraStream.getTracks().forEach((track) => track.stop());
@@ -1207,9 +1314,7 @@
 
     cameraBtn.addEventListener("click", openCameraModal);
     closeCameraBtn.addEventListener("click", closeCameraModal);
-    cameraModal.addEventListener("click", (e) => {
-      if (e.target === cameraModal) closeCameraModal();
-    });
+    cameraModal.addEventListener("click", (e) => { if (e.target === cameraModal) closeCameraModal(); });
 
     switchCameraBtn.addEventListener("click", async () => {
       const nextMode = cameraFacingMode === "environment" ? "user" : "environment";
@@ -1251,7 +1356,6 @@
       closeCameraModal();
     });
 
-    // ========== Smart Image Enhancement Pipeline ==========
     function isEnhanceRequest(text) {
       return /(وضح|توضيح|حسن|تحسين|دقة|وضوح|upscale|enhance|clarify|hd|4k|sharpen)/i.test(text || "");
     }
@@ -1386,29 +1490,22 @@
               r.onerror = reject;
               r.readAsDataURL(blob);
             });
-            return {
-              dataUrl,
-              label: `Hugging Face (${hfModel})`,
-              note: `تحليل Gemini: ${analysis}`
-            };
+            return { dataUrl, label: `Hugging Face (${hfModel})`, note: `تحليل Gemini: ${analysis}` };
           } catch (_) {}
         }
       }
 
       const gentle = await gentleCleanImageLocally(normalizedAtt.previewUrl);
-      return {
-        ...gentle,
-        note: analysis ? `ملاحظات Gemini: ${analysis}` : ""
-      };
+      return { ...gentle, note: analysis ? `ملاحظات Gemini: ${analysis}` : "" };
     }
 
     async function runChatImageEnhancement(targetAtt, noteText = "") {
       const bubble = addThinkingBubble("جاري تحليل الصورة وتحسينها");
       try {
         const result = await enhanceImageSmart(targetAtt, noteText);
-        bubble.body.textContent = result.note
-          ? `تمت المعالجة ✨:\n${result.note}`
-          : "تمت معالجة الصورة ✨:";
+        const msgText = result.note ? `تمت المعالجة ✨:\n${result.note}` : "تمت معالجة الصورة ✨:";
+        bubble.body.dataset.rawText = msgText;
+        renderMarkdownInto(bubble.body, msgText);
 
         const img = document.createElement("img");
         img.src = result.dataUrl;
@@ -1453,10 +1550,7 @@
     enhanceChatImgBtn.addEventListener("click", async () => {
       const pendingImg = pendingAttachments.find(a => a.kind === "image");
       const target = pendingImg || lastImageAttachment;
-      if (!target) {
-        alert("ارفق صورة أو التقطها بالكاميرا أولاً لتوضيحها.");
-        return;
-      }
+      if (!target) { alert("ارفق صورة أو التقطها بالكاميرا أولاً لتوضيحها."); return; }
       if (pendingImg) {
         pendingAttachments = pendingAttachments.filter(a => a !== pendingImg);
         renderPendingAttachments();
@@ -1538,10 +1632,31 @@
         div.appendChild(filesWrap);
       }
       const body = document.createElement("div");
-      body.textContent = text;
+      body.className = "body";
+      body.dataset.rawText = text;
+      if (role === "ai" && text) renderMarkdownInto(body, text);
+      else body.textContent = text;
+
       const meta = document.createElement("div");
       meta.className = "meta";
       div.append(body, meta);
+
+      if (role === "ai") {
+        const toolbar = document.createElement("div");
+        toolbar.className = "msg-toolbar";
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "copy-msg-btn";
+        copyBtn.textContent = "📋 نسخ الرد";
+        copyBtn.onclick = () => {
+          navigator.clipboard?.writeText(body.dataset.rawText || body.textContent || "").catch(() => {});
+          copyBtn.textContent = "✓ تم النسخ";
+          setTimeout(() => { copyBtn.textContent = "📋 نسخ الرد"; }, 1400);
+        };
+        toolbar.appendChild(copyBtn);
+        div.appendChild(toolbar);
+      }
+
       chatEl.appendChild(div);
       chatEl.scrollTop = chatEl.scrollHeight;
       return { div, body, meta };
@@ -1623,23 +1738,14 @@
         const base64 = dataUrl.split(",")[1];
         const mimeType = file.type || (file.name.endsWith(".pdf") ? "application/pdf" : "application/octet-stream");
         const kind = mimeType.startsWith("image/") ? "image" : mimeType.startsWith("audio/") ? "audio" : "file";
-        pendingAttachments.push({
-          kind,
-          name: file.name,
-          mimeType,
-          data: base64,
-          previewUrl: kind === "image" ? dataUrl : null
-        });
+        pendingAttachments.push({ kind, name: file.name, mimeType, data: base64, previewUrl: kind === "image" ? dataUrl : null });
       }
       fileInput.value = "";
       renderPendingAttachments();
     };
 
     micBtn.onclick = async () => {
-      if (mediaRecorder && mediaRecorder.state === "recording") {
-        mediaRecorder.stop();
-        return;
-      }
+      if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         alert("المتصفح لا يدعم تسجيل الصوت أو الصفحة ليست على HTTPS.");
         return;
@@ -1655,17 +1761,9 @@
           micBtn.textContent = "🎤";
           const mimeType = mediaRecorder.mimeType || "audio/webm";
           const blob = new Blob(audioChunks, { type: mimeType });
-          if (blob.size > MAX_INLINE_BYTES) {
-            alert("التسجيل الصوتي أكبر من 4MB.");
-            return;
-          }
+          if (blob.size > MAX_INLINE_BYTES) { alert("التسجيل الصوتي أكبر من 4MB."); return; }
           const dataUrl = await readAsDataURL(blob);
-          pendingAttachments.push({
-            kind: "audio",
-            name: `تسجيل_${new Date().toLocaleTimeString("ar-EG")}.webm`,
-            mimeType,
-            data: dataUrl.split(",")[1]
-          });
+          pendingAttachments.push({ kind: "audio", name: `تسجيل_${new Date().toLocaleTimeString("ar-EG")}.webm`, mimeType, data: dataUrl.split(",")[1] });
           renderPendingAttachments();
         };
         mediaRecorder.start();
@@ -1685,13 +1783,7 @@
     function saveHfKeyInstant(val) {
       const clean = (val || "").trim();
       memoryHfKey = clean;
-      try {
-        if (clean) localStorage.setItem(HF_KEY_NAME, clean); else localStorage.removeItem(HF_KEY_NAME);
-      } catch (_) {
-        try {
-          if (clean) sessionStorage.setItem(HF_KEY_NAME, clean); else sessionStorage.removeItem(HF_KEY_NAME);
-        } catch (_) {}
-      }
+      try { if (clean) localStorage.setItem(HF_KEY_NAME, clean); else localStorage.removeItem(HF_KEY_NAME); } catch (_) {}
     }
 
     let memoryProxyUrl = "";
@@ -1703,13 +1795,7 @@
     function saveProxyUrlInstant(val) {
       const clean = (val || "").trim().replace(/\/+$/, "");
       memoryProxyUrl = clean;
-      try {
-        if (clean) localStorage.setItem(PROXY_URL_NAME, clean); else localStorage.removeItem(PROXY_URL_NAME);
-      } catch (_) {
-        try {
-          if (clean) sessionStorage.setItem(PROXY_URL_NAME, clean); else sessionStorage.removeItem(PROXY_URL_NAME);
-        } catch (_) {}
-      }
+      try { if (clean) localStorage.setItem(PROXY_URL_NAME, clean); else localStorage.removeItem(PROXY_URL_NAME); } catch (_) {}
     }
 
     let memoryOpenaiKey = "";
@@ -1721,13 +1807,7 @@
     function saveOpenaiKeyInstant(val) {
       const clean = (val || "").trim();
       memoryOpenaiKey = clean;
-      try {
-        if (clean) localStorage.setItem(OPENAI_KEY_NAME, clean); else localStorage.removeItem(OPENAI_KEY_NAME);
-      } catch (_) {
-        try {
-          if (clean) sessionStorage.setItem(OPENAI_KEY_NAME, clean); else sessionStorage.removeItem(OPENAI_KEY_NAME);
-        } catch (_) {}
-      }
+      try { if (clean) localStorage.setItem(OPENAI_KEY_NAME, clean); else localStorage.removeItem(OPENAI_KEY_NAME); } catch (_) {}
     }
 
     function isOmniEnabled() {
@@ -1873,7 +1953,7 @@
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
 
       const systemInstruction =
-        "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار، واستخدم إيموجي مناسبة وواضحة في ردودك بشكل طبيعي دون مبالغة.";
+        "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار، واستخدم إيموجي مناسبة وواضحة في ردودك بشكل طبيعي دون مبالغة. عند ذكر روابط، استخدم صيغة [النص](https://...) للروابط المؤكدة فقط، ولا تخترع أو تخمّن أي رابط غير متأكد منه؛ وإذا لم يكن الرابط متاحاً اذكر ذلك بوضوح.";
       chatHistory.push({ role: "user", parts });
       if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
 
@@ -1885,10 +1965,7 @@
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemInstruction }] },
             contents: chatHistory,
-            generationConfig: {
-              temperature: 0.3,
-              maxOutputTokens: ultraFast ? 400 : 1200
-            }
+            generationConfig: { temperature: 0.3, maxOutputTokens: ultraFast ? 400 : 1200 }
           })
         });
 
@@ -1922,15 +1999,14 @@
               if (chunk) {
                 if (firstTokenMs === null) firstTokenMs = Math.round(performance.now() - startedAt);
                 fullText = sanitizeIdentity(fullText + chunk);
-                aiBubble.body.textContent = fullText;
+                aiBubble.body.dataset.rawText = fullText;
+                renderMarkdownInto(aiBubble.body, fullText);
                 chatEl.scrollTop = chatEl.scrollHeight;
               }
             } catch (_) {}
           }
         }
-        if (fullText) {
-          chatHistory.push({ role: "model", parts: [{ text: fullText }] });
-        }
+        if (fullText) chatHistory.push({ role: "model", parts: [{ text: fullText }] });
 
         const totalSec = ((performance.now() - startedAt) / 1000).toFixed(1);
         aiBubble.meta.textContent = `الموديل: ${model} • أول كلمة: ${firstTokenMs ?? 0}ms • الإجمالي: ${totalSec}s`;
@@ -1949,7 +2025,7 @@
       }
     });
 
-    // ========== Image Studio ==========
+    // Image Studio
     let selectedStyle = "photorealistic";
     let selectedRatio = "1024x1024";
     let historyImages = [];
@@ -2207,10 +2283,7 @@
         imgLoader.src = fallbackUrl;
       };
 
-      if (!hfToken && !proxyUrl) {
-        tryPollinationsFallback("لا يوجد توكن Hugging Face");
-        return;
-      }
+      if (!hfToken && !proxyUrl) { tryPollinationsFallback("لا يوجد توكن Hugging Face"); return; }
 
       loadingText.textContent = `جاري التوليد عبر Hugging Face (${hfModel})...`;
       const endpoints = [];
