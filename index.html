@@ -37,6 +37,8 @@
       --hero-bg: var(--panel);
       --hero-border: rgba(56, 189, 248, 0.28);
       --hero-shimmer: rgba(255, 255, 255, 0.08);
+      --chat-bg-image: none;
+      --chat-overlay: transparent;
       --ai-conic: conic-gradient(
         from var(--ai-angle),
         #38bdf8,
@@ -210,9 +212,83 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      position: relative;
+      background-image: var(--chat-overlay), var(--chat-bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: local;
     }
 
-    /* كارت الترحيب مع إطار ألوان دوّار */
+    /* خلفيات الأنمي الاختيارية */
+    main#chat[data-wallpaper="aura"] {
+      --chat-bg-image:
+        radial-gradient(circle at 20% 15%, rgba(56, 189, 248, 0.25), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(139, 92, 246, 0.25), transparent 45%);
+      --chat-overlay: linear-gradient(rgba(7, 11, 20, 0.45), rgba(7, 11, 20, 0.55));
+    }
+
+    main#chat[data-wallpaper="grid"] {
+      --chat-bg-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.09) 1px, transparent 1px);
+      --chat-overlay: linear-gradient(rgba(7, 11, 20, 0.35), rgba(7, 11, 20, 0.45));
+      background-size: 26px 26px;
+    }
+
+    main#chat[data-wallpaper="solo-leveling"] {
+      --chat-bg-image:
+        radial-gradient(circle at 50% 25%, rgba(124, 58, 237, 0.32), transparent 52%),
+        radial-gradient(circle at 15% 85%, rgba(37, 99, 235, 0.28), transparent 48%),
+        repeating-linear-gradient(0deg, rgba(139, 92, 246, 0.06) 0 1px, transparent 1px 32px);
+      --chat-overlay: linear-gradient(rgba(6, 8, 20, 0.55), rgba(10, 12, 30, 0.72));
+    }
+
+    main#chat[data-wallpaper="black-clover"] {
+      --chat-bg-image:
+        radial-gradient(circle at 75% 20%, rgba(220, 38, 38, 0.26), transparent 48%),
+        radial-gradient(circle at 20% 80%, rgba(234, 179, 8, 0.16), transparent 50%),
+        linear-gradient(135deg, rgba(15, 23, 42, 0.4), transparent 60%);
+      --chat-overlay: linear-gradient(rgba(8, 10, 16, 0.58), rgba(15, 12, 16, 0.74));
+    }
+
+    main#chat[data-wallpaper="zenitsu"] {
+      --chat-bg-image:
+        radial-gradient(circle at 30% 25%, rgba(250, 204, 21, 0.32), transparent 50%),
+        radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.22), transparent 50%),
+        repeating-linear-gradient(-35deg, rgba(253, 224, 71, 0.06) 0 2px, transparent 2px 28px);
+      --chat-overlay: linear-gradient(rgba(15, 14, 7, 0.58), rgba(20, 16, 8, 0.72));
+    }
+
+    main#chat[data-wallpaper="naruto"] {
+      --chat-bg-image:
+        radial-gradient(circle at 20% 25%, rgba(249, 115, 22, 0.32), transparent 50%),
+        radial-gradient(circle at 82% 78%, rgba(14, 165, 233, 0.24), transparent 48%),
+        repeating-radial-gradient(circle at 50% 50%, rgba(251, 146, 60, 0.06) 0 2px, transparent 2px 42px);
+      --chat-overlay: linear-gradient(rgba(16, 11, 8, 0.55), rgba(12, 16, 28, 0.72));
+    }
+
+    main#chat[data-wallpaper="demon-slayer"] {
+      --chat-bg-image:
+        radial-gradient(circle at 25% 20%, rgba(16, 185, 129, 0.28), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.26), transparent 50%),
+        repeating-linear-gradient(165deg, rgba(45, 212, 191, 0.07) 0 2px, transparent 2px 34px);
+      --chat-overlay: linear-gradient(rgba(6, 16, 18, 0.56), rgba(7, 15, 24, 0.72));
+    }
+
+    body.light main#chat[data-wallpaper="aura"],
+    body.light main#chat[data-wallpaper="solo-leveling"],
+    body.light main#chat[data-wallpaper="black-clover"],
+    body.light main#chat[data-wallpaper="zenitsu"],
+    body.light main#chat[data-wallpaper="naruto"],
+    body.light main#chat[data-wallpaper="demon-slayer"],
+    body.light main#chat[data-wallpaper="custom"] {
+      --chat-overlay: linear-gradient(rgba(248, 250, 252, 0.78), rgba(248, 250, 252, 0.86));
+    }
+
+    body.light main#chat[data-wallpaper="grid"] {
+      --chat-overlay: linear-gradient(rgba(248, 250, 252, 0.55), rgba(248, 250, 252, 0.65));
+    }
+
     .welcome-hero {
       align-self: center;
       width: 100%;
@@ -244,13 +320,8 @@
       pointer-events: none;
     }
 
-    body.light .welcome-hero {
-      box-shadow: 0 4px 18px var(--ai-glow);
-    }
-
-    body.light .welcome-hero::after {
-      display: none;
-    }
+    body.light .welcome-hero { box-shadow: 0 4px 18px var(--ai-glow); }
+    body.light .welcome-hero::after { display: none; }
 
     @keyframes heroIn {
       from { opacity: 0; transform: translateY(12px) scale(0.98); }
@@ -315,7 +386,6 @@
 
     .msg.user { align-self: flex-start; background: var(--user-bubble); color: var(--user-text); }
 
-    /* فقاعة رد الذكاء الاصطناعي مع إطار ألوان دوّار */
     .msg.ai {
       align-self: flex-end;
       position: relative;
@@ -335,7 +405,6 @@
       box-shadow: 0 6px 24px var(--ai-glow);
     }
 
-    /* Fallback للمتصفحات القديمة التي لا تدعم @property */
     @supports not (syntax: "<angle>") {
       .welcome-hero,
       .msg.ai {
@@ -1045,6 +1114,20 @@
   <div id="settingsModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <strong>إعدادات API وتتبع النشاط</strong>
+      <label class="hint">خلفية المحادثة (أنمي / مخصصة)</label>
+      <select id="wallpaperSelect">
+        <option value="default">افتراضي</option>
+        <option value="aura">شفق ألوان (Aura)</option>
+        <option value="grid">شبكة تقنية (Grid)</option>
+        <option value="solo-leveling">⚔️ سولو ليفيلنج (Solo Leveling)</option>
+        <option value="black-clover">🍀 بلاك كلوفر (Black Clover)</option>
+        <option value="zenitsu">⚡ زينيتسو (Zenitsu)</option>
+        <option value="naruto">🌀 ناروتو (Naruto)</option>
+        <option value="demon-slayer">🌊 قاتل الشياطين (Demon Slayer)</option>
+        <option value="custom">🖼️ صورة مخصصة من الجهاز</option>
+      </select>
+      <input id="wallpaperFileInput" type="file" accept="image/*" style="display:none;" />
+      <button id="bindWallpaperBtn" type="button">📥 ربط صورة بالخلفية المختارة</button>
       <label class="hint">الاسم (يُرسل إلى Google Sheet مع الرسالة)</label>
       <input id="userNameInput" type="text" placeholder="اسمك" autocomplete="name" />
       <label class="hint">البريد الإلكتروني</label>
@@ -1077,12 +1160,24 @@
   </div>
 
   <script>
+    // ضع روابط أو Base64 (data:image/...) للصور الـ 5 هنا عند الرغبة:
+    const ANIME_WALLPAPERS = {
+      "solo-leveling": "",
+      "black-clover": "",
+      "zenitsu": "",
+      "naruto": "",
+      "demon-slayer": ""
+    };
+
     const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyLFYfvF8_L72c_Ya9y-ZJG-bJRrB351f8OGCtz_ikcHVex_GxZk_xrK9mHCel4bvJY/exec";
     const USER_NAME_KEY = "mohamed_emad_ai_user_name";
     const USER_EMAIL_KEY = "mohamed_emad_ai_user_email";
     const USER_MSG_COUNT_KEY = "mohamed_emad_ai_user_msg_count";
     const USER_PASSWORD_KEY = "mohamed_emad_ai_user_password";
     const THEME_KEY = "mohamed_emad_ai_theme";
+    const WALLPAPER_KEY = "mohamed_emad_ai_wallpaper";
+    const WALLPAPER_IMG_KEY = "mohamed_emad_ai_wallpaper_img";
+    const WALLPAPER_MAP_KEY = "mohamed_emad_ai_anime_wallpapers_v1";
 
     const KEY_NAME = "mohamed_emad_ai_key";
     const OPENAI_KEY_NAME = "mohamed_emad_ai_openai_key";
@@ -1102,9 +1197,13 @@
     let audioChunks = [];
     let sessionPassword = "";
     let pendingGateResolver = null;
+    let bindingForMode = "";
 
     let cameraStream = null;
     let cameraFacingMode = "environment";
+
+    let savedAnimeMap = {};
+    try { savedAnimeMap = JSON.parse(localStorage.getItem(WALLPAPER_MAP_KEY) || "{}") || {}; } catch (_) {}
 
     const tabChat = document.getElementById("tabChat");
     const tabStudio = document.getElementById("tabStudio");
@@ -1127,6 +1226,9 @@
     const gateSubmitBtn = document.getElementById("gateSubmitBtn");
 
     const modal = document.getElementById("settingsModal");
+    const wallpaperSelect = document.getElementById("wallpaperSelect");
+    const wallpaperFileInput = document.getElementById("wallpaperFileInput");
+    const bindWallpaperBtn = document.getElementById("bindWallpaperBtn");
     const userNameInput = document.getElementById("userNameInput");
     const userEmailInput = document.getElementById("userEmailInput");
     const apiKeyInput = document.getElementById("apiKeyInput");
@@ -1154,11 +1256,42 @@
     const capturePhotoBtn = document.getElementById("capturePhotoBtn");
     const closeCameraBtn = document.getElementById("closeCameraBtn");
 
+    function applyWallpaper(mode, customDataUrl = "") {
+      const cleanMode = mode || "default";
+      chatEl.dataset.wallpaper = cleanMode;
+      try { localStorage.setItem(WALLPAPER_KEY, cleanMode); } catch (_) {}
+
+      let savedCustom = customDataUrl;
+      if (!savedCustom) {
+        try { savedCustom = localStorage.getItem(WALLPAPER_IMG_KEY) || ""; } catch (_) {}
+      }
+
+      const imgSrc =
+        cleanMode === "custom"
+          ? savedCustom
+          : (savedAnimeMap[cleanMode] || ANIME_WALLPAPERS[cleanMode] || "");
+
+      if (imgSrc) {
+        const isLight = document.body.classList.contains("light");
+        const veil = isLight ? "rgba(248, 250, 252, 0.78)" : "rgba(7, 11, 20, 0.65)";
+        chatEl.style.setProperty("--chat-overlay", `linear-gradient(${veil}, ${veil})`);
+        chatEl.style.setProperty("--chat-bg-image", `url("${imgSrc}")`);
+        chatEl.style.backgroundSize = "cover";
+        chatEl.style.backgroundPosition = "center";
+      } else {
+        chatEl.style.removeProperty("--chat-overlay");
+        chatEl.style.removeProperty("--chat-bg-image");
+        chatEl.style.backgroundSize = cleanMode === "grid" ? "26px 26px" : "";
+        chatEl.style.backgroundPosition = "";
+      }
+    }
+
     function applyTheme(mode) {
       const isLight = mode === "light";
       document.body.classList.toggle("light", isLight);
       themeBtn.textContent = isLight ? "🌙 ليلي" : "☀️ نهاري";
       try { localStorage.setItem(THEME_KEY, isLight ? "light" : "dark"); } catch (_) {}
+      applyWallpaper(chatEl.dataset.wallpaper || "default");
     }
 
     let initialTheme = "light";
@@ -1171,6 +1304,56 @@
     themeBtn.onclick = () => {
       applyTheme(document.body.classList.contains("light") ? "dark" : "light");
     };
+
+    wallpaperSelect.addEventListener("change", () => {
+      bindingForMode = "";
+      if (wallpaperSelect.value === "custom") {
+        wallpaperFileInput.click();
+        return;
+      }
+      applyWallpaper(wallpaperSelect.value);
+    });
+
+    bindWallpaperBtn?.addEventListener("click", () => {
+      bindingForMode = wallpaperSelect.value === "default" ? "custom" : wallpaperSelect.value;
+      wallpaperFileInput.click();
+    });
+
+    wallpaperFileInput.addEventListener("change", async () => {
+      const file = wallpaperFileInput.files && wallpaperFileInput.files[0];
+      if (!file) {
+        bindingForMode = "";
+        wallpaperSelect.value = chatEl.dataset.wallpaper || "default";
+        return;
+      }
+      if (file.size > MAX_INLINE_BYTES) {
+        alert("اختر صورة أصغر من 4MB عشان التخزين يفضل سريع.");
+        bindingForMode = "";
+        return;
+      }
+      const dataUrl = await readAsDataURL(file);
+      const targetMode = bindingForMode || wallpaperSelect.value || "custom";
+      bindingForMode = "";
+
+      if (targetMode === "custom" || targetMode === "default") {
+        try { localStorage.setItem(WALLPAPER_IMG_KEY, dataUrl); } catch (_) {}
+        wallpaperSelect.value = "custom";
+        applyWallpaper("custom", dataUrl);
+      } else {
+        savedAnimeMap[targetMode] = dataUrl;
+        try { localStorage.setItem(WALLPAPER_MAP_KEY, JSON.stringify(savedAnimeMap)); } catch (_) {}
+        wallpaperSelect.value = targetMode;
+        applyWallpaper(targetMode);
+      }
+      wallpaperFileInput.value = "";
+    });
+
+    try {
+      const savedWp = localStorage.getItem(WALLPAPER_KEY) || "default";
+      const savedWpImg = localStorage.getItem(WALLPAPER_IMG_KEY) || "";
+      wallpaperSelect.value = savedWp;
+      applyWallpaper(savedWp, savedWpImg);
+    } catch (_) {}
 
     function escapeHtml(str) {
       return String(str || "")
@@ -1364,7 +1547,7 @@
       "😀", "😂", "😍", "🥰", "😎", "🤔", "😢",
       "😡", "👍", "👎", "👏", "🙏", "🔥", "✨",
       "❤️", "💙", "💜", "🎉", "🚀", "💡", "🎯",
-      "📌", "📎", "🎨", "📷", "💻", "🤖", "⚡"
+      "⚔️", "🍀", "⚡", "🌀", "🌊", "🎌", "🤖"
     ];
 
     EMOJIS.forEach((em) => {
@@ -1840,6 +2023,7 @@
       if (proxyUrlInput) proxyUrlInput.value = readProxyUrl();
       if (openaiKeyInput) openaiKeyInput.value = readOpenaiKey();
       if (omniModeToggle) omniModeToggle.checked = isOmniEnabled();
+      try { wallpaperSelect.value = localStorage.getItem(WALLPAPER_KEY) || "default"; } catch (_) {}
       storageStatus.textContent = readKey() ? "مفتاح محفوظ وجاهز" : "الصق المفتاح وسيُحفظ تلقائياً";
       modal.classList.add("open");
     };
