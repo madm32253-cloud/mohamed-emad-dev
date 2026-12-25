@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Mohamed Emad AI</title>
 
-  <!-- أيقونة الموقع (Favicon) بصيغة SVG -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='24' fill='%230e1626'/%3E%3Crect x='4' y='4' width='92' height='92' rx='20' fill='none' stroke='url(%23g)' stroke-width='4'/%3E%3Cpath d='M26 70 V32 L50 54 L74 32 V70' fill='none' stroke='url(%23g)' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M50 14 L53 23 L62 26 L53 29 L50 38 L47 29 L38 26 L47 23 Z' fill='%2338bdf8'/%3E%3C/svg%3E" />
+  <!-- أيقونة الموقع (Favicon) - حرف M عصري -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='mg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='%230e1626'/%3E%3Crect x='5' y='5' width='90' height='90' rx='22' fill='none' stroke='url(%23mg)' stroke-width='3.5' opacity='0.85'/%3E%3Cpath d='M23 72 V30 L50 56 L77 30 V72' fill='none' stroke='url(%23mg)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='22' r='5.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
 
   <style>
     :root {
@@ -31,8 +31,8 @@
     body {
       margin: 0;
       font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.14), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.14), transparent 45%),
+      background: radial-gradient(circle at top right, rgba(56, 189, 248, 0.16), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.16), transparent 45%),
                   var(--bg);
       color: var(--text);
       height: 100dvh;
@@ -58,11 +58,17 @@
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
 
     .brand-icon {
-      width: 34px;
-      height: 34px;
+      width: 36px;
+      height: 36px;
       flex-shrink: 0;
-      border-radius: 10px;
-      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.35));
+      border-radius: 11px;
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.4));
+      animation: logoFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-2px) scale(1.03); }
     }
 
     .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
@@ -89,10 +95,10 @@
       transition: all 0.18s ease;
     }
 
-    button:hover:not(:disabled) { background: var(--card-hover); border-color: var(--sky); }
+    button:hover:not(:disabled) { background: var(--card-hover); border-color: var(--sky); transform: translateY(-1px); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
     button.primary { background: var(--accent); color: #fff; border: none; font-weight: 700; }
-    button.primary:hover:not(:disabled) { opacity: 0.92; }
+    button.primary:hover:not(:disabled) { opacity: 0.94; }
     button.tab-active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); }
     button.stop { background: #7f1d1d; border-color: var(--err); }
     button.recording {
@@ -121,6 +127,67 @@
       gap: 12px;
     }
 
+    /* Animated Welcome Banner */
+    .welcome-hero {
+      align-self: center;
+      width: 100%;
+      max-width: 680px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(139, 92, 246, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      animation: heroIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.08) 50%, transparent 75%);
+      transform: translateX(-120%);
+      animation: shimmer 3.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes heroIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes shimmer {
+      0%, 60% { transform: translateX(-120%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .welcome-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 22px;
+      color: #fff;
+      flex-shrink: 0;
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
+      animation: pulseGlow 2.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(139, 92, 246, 0.6); }
+    }
+
+    .welcome-title { font-size: 16px; font-weight: 800; margin-bottom: 3px; }
+    .welcome-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
     .msg {
       max-width: 85%;
       padding: 12px 14px;
@@ -131,17 +198,59 @@
       direction: rtl;
       text-align: right;
       unicode-bidi: plaintext;
+      animation: msgPop 0.28s ease-out both;
+    }
+
+    @keyframes msgPop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
 
     .msg.user { align-self: flex-start; background: #1d4ed8; }
-    .msg.ai { align-self: flex-end; background: var(--card); border: 1px solid var(--border); }
+    .msg.ai {
+      align-self: flex-end;
+      background: var(--card);
+      border: 1px solid var(--border);
+      font-variant-emoji: emoji;
+      line-height: 1.75;
+    }
+
+    /* Thinking dots animation */
+    .thinking-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+    .thinking-dots span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--sky);
+      animation: dotBounce 1.1s infinite ease-in-out;
+    }
+    .thinking-dots span:nth-child(2) { animation-delay: 0.18s; background: #7dd3fc; }
+    .thinking-dots span:nth-child(3) { animation-delay: 0.36s; background: var(--violet); }
+
+    @keyframes dotBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.45; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
 
     .msg-files { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
     .msg-files img {
-      max-width: 180px;
-      max-height: 140px;
+      max-width: 240px;
+      max-height: 180px;
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .msg-actions a, .msg-actions button {
+      font-size: 11px;
+      padding: 5px 10px;
+      text-decoration: none;
     }
 
     .chip-static {
@@ -257,6 +366,23 @@
       max-height: 130px;
       font-size: 15px;
     }
+
+    /* Camera Preview */
+    .camera-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #05080f;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .camera-stage video { width: 100%; height: 100%; object-fit: cover; }
+    .camera-stage video.mirrored { transform: scaleX(-1); }
 
     /* Image Studio View */
     .studio-scroll { flex: 1; overflow-y: auto; padding: 16px; }
@@ -487,7 +613,7 @@
       gap: 10px;
     }
 
-    .row { display: flex; gap: 8px; justify-content: flex-end; }
+    .row { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
     .hint { font-size: 12px; color: var(--muted); }
 
     @media (max-width: 960px) {
@@ -507,21 +633,22 @@
 <body>
   <header>
     <div class="brand">
-      <svg class="brand-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-label="Mohamed Emad AI Logo">
+      <!-- أيقونة الهيدر - حرف M عصري -->
+      <svg class="brand-icon" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Mohamed Emad AI M Logo">
         <defs>
-          <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+          <linearGradient id="mg" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#38bdf8"/>
             <stop offset="100%" stop-color="#8b5cf6"/>
           </linearGradient>
         </defs>
-        <rect width="100" height="100" rx="24" fill="#0e1626"/>
-        <rect x="4" y="4" width="92" height="92" rx="20" fill="none" stroke="url(#brandGrad)" stroke-width="5"/>
-        <path d="M26 70 V32 L50 54 L74 32 V70" fill="none" stroke="url(#brandGrad)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M50 14 L53 23 L62 26 L53 29 L50 38 L47 29 L38 26 L47 23 Z" fill="#38bdf8"/>
+        <rect width="100" height="100" rx="26" fill="#0e1626"/>
+        <rect x="5" y="5" width="90" height="90" rx="22" fill="none" stroke="url(#mg)" stroke-width="3.5" opacity="0.85"/>
+        <path d="M23 72 V30 L50 56 L77 30 V72" fill="none" stroke="url(#mg)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="50" cy="22" r="5.5" fill="#38bdf8"/>
       </svg>
       <div class="brand-text">
         <span>Mohamed Emad AI</span>
-        <small>Chat + Photorealistic Image Studio</small>
+        <small>Chat + Smart Image Enhancer + Studio</small>
       </div>
       <span id="keyDot" class="dot" title="حالة المفتاح"></span>
     </div>
@@ -535,21 +662,51 @@
 
   <!-- واجهة المحادثة الكاملة -->
   <section id="chatView" class="view-panel active">
-    <main id="chat"></main>
+    <main id="chat">
+      <div class="welcome-hero" id="welcomeHero">
+        <div class="welcome-badge">M</div>
+        <div>
+          <div class="welcome-title">أهلاً بك في Mohamed Emad AI ✨</div>
+          <div class="welcome-sub">اسألني، ارفق صورة أو التقطها بالكاميرا، أو اطلب «وضحلي الصورة» لتحسينها بذكاء.</div>
+        </div>
+      </div>
+    </main>
     <div class="composer-wrap">
       <div id="emojiPicker" class="emoji-picker" aria-label="قائمة الإيموجي"></div>
       <div id="attachmentsBar" class="attachments-bar"></div>
       <form id="form" class="composer">
         <input id="fileInput" type="file" multiple hidden accept="image/*,audio/*,.pdf,.txt,.csv,.json,.js,.html,.css,.md" />
         <button id="attachBtn" type="button" title="إرفاق صورة أو صوت أو ملف">📎</button>
+        <button id="cameraBtn" type="button" title="تصوير بالكاميرا">📷</button>
+        <button id="enhanceChatImgBtn" type="button" title="توضيح وتحسين آخر صورة">✨ توضيح</button>
         <button id="emojiBtn" type="button" title="إدراج إيموجي">😊</button>
         <button id="micBtn" type="button" title="تسجيل صوتي">🎤</button>
-        <textarea id="input" placeholder="اكتب رسالتك أو الصق نص/صورة... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+        <textarea id="input" placeholder="اكتب رسالتك أو اطلب «وضحلي الصورة»... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
         <button id="stopBtn" class="stop" type="button" style="display:none;">إيقاف</button>
         <button id="sendBtn" class="primary" type="submit">إرسال</button>
       </form>
     </div>
   </section>
+
+  <!-- نافذة الكاميرا المباشرة -->
+  <div id="cameraModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="section-title">
+        <span>التقاط صورة بالكاميرا</span>
+        <span id="cameraModeLabel" class="section-subtitle">خلفية</span>
+      </div>
+      <div class="camera-stage">
+        <video id="cameraVideo" autoplay playsinline muted></video>
+      </div>
+      <div id="cameraError" class="err-box" style="display:none;"></div>
+      <div class="hint">تُستخدم اللقطة للتحليل أو التوضيح في المحادثة فقط ولا تُحفظ في Google Sheet.</div>
+      <div class="row">
+        <button id="switchCameraBtn" type="button">🔄 تبديل</button>
+        <button id="capturePhotoBtn" class="primary" type="button">📸 التقاط</button>
+        <button id="closeCameraBtn" type="button">إغلاق</button>
+      </div>
+    </div>
+  </div>
 
   <!-- استوديو توليد الصور المتطور -->
   <section id="studioView" class="view-panel">
@@ -720,7 +877,7 @@
         <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
       </select>
       <input id="customModelInput" type="text" placeholder="أو اكتب اسم موديل مخصص يدوياً" />
-      <label class="hint">مفتاح OpenAI API (لتوليد الصور — يُحفظ تلقائياً)</label>
+      <label class="hint">مفتاح OpenAI API (لتوليد وتحسين الصور — يُحفظ تلقائياً)</label>
       <input id="openaiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
       <label class="hint">مفتاح Hugging Face Token (بديل مجاني لتوليد الصور)</label>
       <input id="hfKeyInput" type="password" placeholder="hf_..." autocomplete="off" />
@@ -752,7 +909,7 @@
     const OMNI_MODE_NAME = "mohamed_emad_ai_omni_mode";
     const MODEL_NAME = "mohamed_emad_ai_model";
     const MAX_INLINE_BYTES = 4 * 1024 * 1024;
-    const IDENTITY_REPLY = "أنا Mohamed Emad AI، وصانعي ومطوري هو محمد عماد (Mohamed Emad).";
+    const IDENTITY_REPLY = "أنا Mohamed Emad AI 🤖، وصانعي ومطوري هو محمد عماد (Mohamed Emad) ✨.";
 
     let memoryKey = "";
     let activeController = null;
@@ -763,6 +920,11 @@
     let audioChunks = [];
     let sessionPassword = "";
     let pendingGateResolver = null;
+    let lastImageAttachment = null;
+
+    // Camera state
+    let cameraStream = null;
+    let cameraFacingMode = "environment";
 
     const tabChat = document.getElementById("tabChat");
     const tabStudio = document.getElementById("tabStudio");
@@ -797,10 +959,20 @@
     const speedBtn = document.getElementById("speedBtn");
     const fileInput = document.getElementById("fileInput");
     const attachBtn = document.getElementById("attachBtn");
+    const cameraBtn = document.getElementById("cameraBtn");
+    const enhanceChatImgBtn = document.getElementById("enhanceChatImgBtn");
     const emojiBtn = document.getElementById("emojiBtn");
     const emojiPicker = document.getElementById("emojiPicker");
     const micBtn = document.getElementById("micBtn");
     const attachmentsBar = document.getElementById("attachmentsBar");
+
+    const cameraModal = document.getElementById("cameraModal");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const cameraError = document.getElementById("cameraError");
+    const cameraModeLabel = document.getElementById("cameraModeLabel");
+    const switchCameraBtn = document.getElementById("switchCameraBtn");
+    const capturePhotoBtn = document.getElementById("capturePhotoBtn");
+    const closeCameraBtn = document.getElementById("closeCameraBtn");
 
     // ========== Gate & Sheet Logging ==========
     function getUserMsgCount() {
@@ -864,6 +1036,8 @@
       if (userNameInput) userNameInput.value = finalName;
       if (userEmailInput) userEmailInput.value = email;
       emailGateModal.classList.remove("open");
+
+      logActivityToSheet("تسجيل بيانات الدخول");
 
       if (pendingGateResolver) {
         const resolve = pendingGateResolver;
@@ -975,7 +1149,324 @@
       }
     });
 
+    // ========== Camera Controls ==========
+    function stopCameraStream() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((track) => track.stop());
+        cameraStream = null;
+      }
+      cameraVideo.srcObject = null;
+    }
+
+    async function startCamera(facingMode = cameraFacingMode) {
+      cameraError.style.display = "none";
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        cameraError.textContent = "المتصفح لا يدعم الوصول للكاميرا أو الصفحة ليست على HTTPS.";
+        cameraError.style.display = "block";
+        return;
+      }
+
+      stopCameraStream();
+      cameraFacingMode = facingMode;
+      cameraModeLabel.textContent = facingMode === "user" ? "أمامية" : "خلفية";
+      cameraVideo.classList.toggle("mirrored", facingMode === "user");
+
+      const attempts = [
+        { video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false },
+        { video: true, audio: false }
+      ];
+
+      let lastErr = null;
+      for (const constraints of attempts) {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia(constraints);
+          cameraVideo.srcObject = cameraStream;
+          await cameraVideo.play().catch(() => {});
+          return;
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+
+      cameraError.textContent = `تعذر تشغيل الكاميرا: ${lastErr?.message || "تحقق من صلاحية الكاميرا"}`;
+      cameraError.style.display = "block";
+    }
+
+    async function openCameraModal() {
+      cameraModal.classList.add("open");
+      cameraModal.setAttribute("aria-hidden", "false");
+      capturePhotoBtn.disabled = false;
+      await startCamera(cameraFacingMode);
+    }
+
+    function closeCameraModal() {
+      stopCameraStream();
+      cameraModal.classList.remove("open");
+      cameraModal.setAttribute("aria-hidden", "true");
+    }
+
+    cameraBtn.addEventListener("click", openCameraModal);
+    closeCameraBtn.addEventListener("click", closeCameraModal);
+    cameraModal.addEventListener("click", (e) => {
+      if (e.target === cameraModal) closeCameraModal();
+    });
+
+    switchCameraBtn.addEventListener("click", async () => {
+      const nextMode = cameraFacingMode === "environment" ? "user" : "environment";
+      await startCamera(nextMode);
+    });
+
+    capturePhotoBtn.addEventListener("click", () => {
+      if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+        cameraError.textContent = "الكاميرا لم تجهز بعد، انتظر ثانية ثم أعد المحاولة.";
+        cameraError.style.display = "block";
+        return;
+      }
+
+      const maxSide = 1280;
+      const ratio = Math.min(1, maxSide / Math.max(cameraVideo.videoWidth, cameraVideo.videoHeight));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(cameraVideo.videoWidth * ratio);
+      canvas.height = Math.round(cameraVideo.videoHeight * ratio);
+
+      const ctx = canvas.getContext("2d");
+      if (cameraFacingMode === "user") {
+        ctx.translate(canvas.width, 0);
+        ctx.scale(-1, 1);
+      }
+      ctx.drawImage(cameraVideo, 0, 0, canvas.width, canvas.height);
+
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.85);
+      const base64 = dataUrl.split(",")[1];
+      if (!base64) return;
+
+      pendingAttachments.push({
+        kind: "image",
+        name: `كاميرا_${new Date().toLocaleTimeString("ar-EG").replace(/[:\s]/g, "-")}.jpg`,
+        mimeType: "image/jpeg",
+        data: base64,
+        previewUrl: dataUrl
+      });
+      renderPendingAttachments();
+      closeCameraModal();
+    });
+
+    // ========== Smart Image Enhancement Pipeline ==========
+    function isEnhanceRequest(text) {
+      return /(وضح|توضيح|حسن|تحسين|دقة|وضوح|upscale|enhance|clarify|hd|4k|sharpen)/i.test(text || "");
+    }
+
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
+      const binary = atob(parts[1] || "");
+      const len = binary.length;
+      const arr = new Uint8Array(len);
+      for (let i = 0; i < len; i++) arr[i] = binary.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    async function describeImageForEnhancement(imageAtt, userNote = "") {
+      const apiKey = readKey();
+      if (!apiKey) return "";
+      try {
+        const model = getModel();
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const instruction = userNote.trim()
+          ? `Describe this image factually in concise English (subject, lighting, background, clothing, text if any) so an image editor can enhance it faithfully without changing identity. User request: ${userNote.trim()}`
+          : "Describe this image factually in concise English (subject, lighting, background, clothing, text if any) so an image editor can enhance clarity and natural detail while preserving exact identity.";
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{
+              role: "user",
+              parts: [
+                { inline_data: { mime_type: imageAtt.mimeType || "image/jpeg", data: imageAtt.data } },
+                { text: instruction }
+              ]
+            }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: 180 }
+          })
+        });
+        if (!res.ok) return "";
+        const data = await res.json();
+        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function gentleCleanImageLocally(srcUrl) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          canvas.width = img.width;
+          canvas.height = img.height;
+          const ctx = canvas.getContext("2d");
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = "high";
+          ctx.filter = "contrast(1.04) saturate(1.05) brightness(1.02)";
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve({
+            dataUrl: canvas.toDataURL("image/jpeg", 0.9),
+            label: "تنقية خفيفة بدون AI Upscaler (أضف مفتاح OpenAI أو Proxy لتحسين AI حقيقي)"
+          });
+        };
+        img.onerror = reject;
+        img.src = srcUrl;
+      });
+    }
+
+    async function enhanceImageSmart(imageAtt, userNote = "") {
+      const base64 = imageAtt.data || (imageAtt.previewUrl ? imageAtt.previewUrl.split(",")[1] : "");
+      const normalizedAtt = {
+        kind: "image",
+        name: imageAtt.name || "image.jpg",
+        mimeType: imageAtt.mimeType || "image/jpeg",
+        data: base64,
+        previewUrl: imageAtt.previewUrl || (base64 ? `data:${imageAtt.mimeType || "image/jpeg"};base64,${base64}` : "")
+      };
+
+      const analysis = await describeImageForEnhancement(normalizedAtt, userNote);
+      const prompt = analysis
+        ? `Enhance clarity, lighting balance, and natural detail of this exact image: ${analysis}. Keep identity, pose, and framing unchanged; no plastic skin or halos.`
+        : "Enhance clarity, lighting balance, and natural detail of this exact image while keeping identity, pose, and framing unchanged.";
+
+      const openaiKey = readOpenaiKey();
+      if (openaiKey && normalizedAtt.previewUrl.startsWith("data:")) {
+        try {
+          const fd = new FormData();
+          fd.append("model", "gpt-image-2.6-sunburst");
+          fd.append("image", dataUrlToBlob(normalizedAtt.previewUrl), "enhance.png");
+          fd.append("prompt", prompt);
+          fd.append("size", "1024x1024");
+          const res = await fetch("https://api.openai.com/v1/images/edits", {
+            method: "POST",
+            headers: { Authorization: `Bearer ${openaiKey}` },
+            body: fd
+          });
+          if (res.ok) {
+            const data = await res.json();
+            const b64 = data?.data?.[0]?.b64_json;
+            if (b64) {
+              return {
+                dataUrl: `data:image/png;base64,${b64}`,
+                label: "OpenAI Image Enhancer",
+                note: analysis ? `تحليل Gemini: ${analysis}` : ""
+              };
+            }
+          }
+        } catch (_) {}
+      }
+
+      const hfToken = readHfKey();
+      const proxyUrl = readProxyUrl();
+      if ((hfToken || proxyUrl) && analysis) {
+        const hfModel = "black-forest-labs/FLUX.1-schnell";
+        const endpoints = [];
+        if (proxyUrl) endpoints.push(`${proxyUrl}/hf/models/${hfModel}`);
+        endpoints.push(`https://router.huggingface.co/hf-inference/models/${hfModel}`);
+        for (const ep of endpoints) {
+          try {
+            const headers = { "Content-Type": "application/json" };
+            if (hfToken) headers.Authorization = `Bearer ${hfToken}`;
+            const res = await fetch(ep, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ inputs: prompt, parameters: { width: 1024, height: 1024 } })
+            });
+            if (!res.ok) continue;
+            const blob = await res.blob();
+            const dataUrl = await new Promise((resolve, reject) => {
+              const r = new FileReader();
+              r.onload = () => resolve(r.result);
+              r.onerror = reject;
+              r.readAsDataURL(blob);
+            });
+            return {
+              dataUrl,
+              label: `Hugging Face (${hfModel})`,
+              note: `تحليل Gemini: ${analysis}`
+            };
+          } catch (_) {}
+        }
+      }
+
+      const gentle = await gentleCleanImageLocally(normalizedAtt.previewUrl);
+      return {
+        ...gentle,
+        note: analysis ? `ملاحظات Gemini: ${analysis}` : ""
+      };
+    }
+
+    async function runChatImageEnhancement(targetAtt, noteText = "") {
+      const bubble = addThinkingBubble("جاري تحليل الصورة وتحسينها");
+      try {
+        const result = await enhanceImageSmart(targetAtt, noteText);
+        bubble.body.textContent = result.note
+          ? `تمت المعالجة ✨:\n${result.note}`
+          : "تمت معالجة الصورة ✨:";
+
+        const img = document.createElement("img");
+        img.src = result.dataUrl;
+        img.alt = "صورة محسّنة";
+        img.style.maxWidth = "280px";
+        img.style.maxHeight = "240px";
+        img.style.borderRadius = "10px";
+        img.style.display = "block";
+        img.style.marginTop = "8px";
+        bubble.div.insertBefore(img, bubble.meta);
+
+        const actions = document.createElement("div");
+        actions.className = "msg-actions";
+        const dl = document.createElement("a");
+        dl.href = result.dataUrl;
+        dl.download = `enhanced-${Date.now()}.jpg`;
+        dl.textContent = "⬇️ تنزيل الصورة";
+        dl.className = "primary";
+        dl.style.borderRadius = "10px";
+        dl.style.padding = "6px 10px";
+        dl.style.color = "#fff";
+        dl.style.fontWeight = "700";
+        dl.style.textDecoration = "none";
+        actions.appendChild(dl);
+        bubble.div.insertBefore(actions, bubble.meta);
+
+        bubble.meta.textContent = result.label;
+        lastImageAttachment = {
+          kind: "image",
+          name: "صورة_محسنة.jpg",
+          mimeType: "image/jpeg",
+          data: result.dataUrl.split(",")[1],
+          previewUrl: result.dataUrl
+        };
+        chatEl.scrollTop = chatEl.scrollHeight;
+      } catch (err) {
+        bubble.body.textContent = "";
+        showError(bubble, `تعذر تحسين الصورة: ${err.message}`);
+      }
+    }
+
+    enhanceChatImgBtn.addEventListener("click", async () => {
+      const pendingImg = pendingAttachments.find(a => a.kind === "image");
+      const target = pendingImg || lastImageAttachment;
+      if (!target) {
+        alert("ارفق صورة أو التقطها بالكاميرا أولاً لتوضيحها.");
+        return;
+      }
+      if (pendingImg) {
+        pendingAttachments = pendingAttachments.filter(a => a !== pendingImg);
+        renderPendingAttachments();
+      }
+      await runChatImageEnhancement(target, inputEl.value.trim());
+      inputEl.value = "";
+    });
+
     function switchTab(mode) {
+      if (mode !== "chat") closeCameraModal();
       const isChat = mode === "chat";
       chatView.classList.toggle("active", isChat);
       studioView.classList.toggle("active", !isChat);
@@ -1036,6 +1527,7 @@
             img.src = att.previewUrl;
             img.alt = att.name;
             filesWrap.appendChild(img);
+            lastImageAttachment = att;
           } else {
             const tag = document.createElement("span");
             tag.className = "chip-static";
@@ -1053,6 +1545,12 @@
       chatEl.appendChild(div);
       chatEl.scrollTop = chatEl.scrollHeight;
       return { div, body, meta };
+    }
+
+    function addThinkingBubble(label = "يفكر الآن") {
+      const bubble = addBubble("ai", "");
+      bubble.body.innerHTML = `<span>${label}</span><span class="thinking-dots"><span></span><span></span><span></span></span>`;
+      return bubble;
     }
 
     function showError(bubble, msg) {
@@ -1332,6 +1830,13 @@
       const logMsg = prompt || `[مرفقات: ${sentAttachments.map(a => a.name).join(", ")}]`;
       logActivityToSheet(logMsg);
 
+      const sentImg = sentAttachments.find(a => a.kind === "image");
+      const enhanceTarget = sentImg || (isEnhanceRequest(prompt) ? lastImageAttachment : null);
+      if (enhanceTarget && isEnhanceRequest(prompt)) {
+        await runChatImageEnhancement(enhanceTarget, prompt);
+        return;
+      }
+
       if (prompt && sentAttachments.length === 0 && isIdentityOrCorrection(prompt)) {
         const b = addBubble("ai", IDENTITY_REPLY);
         b.meta.textContent = "رد فوري • 0ms";
@@ -1339,7 +1844,7 @@
       }
 
       const apiKey = readKey();
-      const aiBubble = addBubble("ai", "جاري البدء...");
+      const aiBubble = addThinkingBubble("يفكر الآن");
       if (!apiKey) {
         aiBubble.body.textContent = "";
         showError(aiBubble, "أضف مفتاح Gemini API من زر الإعدادات أولاً.");
@@ -1368,7 +1873,7 @@
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
 
       const systemInstruction =
-        "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار.";
+        "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار، واستخدم إيموجي مناسبة وواضحة في ردودك بشكل طبيعي دون مبالغة.";
       chatHistory.push({ role: "user", parts });
       if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
 
@@ -1770,7 +2275,7 @@
     document.getElementById("sendToChatBtn").onclick = () => {
       if (!currentGeneratedUrl) return;
       switchTab("chat");
-      addBubble("ai", `تم توليد هذه الصورة من استوديو الصور:\n${promptInput.value.trim()}`, [
+      addBubble("ai", `تم توليد هذه الصورة من استوديو الصور 🎨:\n${promptInput.value.trim()}`, [
         { kind: "image", name: "صورة مولدة", previewUrl: currentGeneratedUrl }
       ]);
     };
