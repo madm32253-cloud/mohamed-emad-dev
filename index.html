@@ -35,6 +35,7 @@
                   radial-gradient(circle at bottom left, rgba(139, 92, 246, 0.16), transparent 45%),
                   var(--bg);
       color: var(--text);
+      min-height: 100dvh;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -112,11 +113,12 @@
       50% { opacity: 0.65; }
     }
 
-    .view-panel { flex: 1; display: none; flex-direction: column; min-height: 0; }
+    .view-panel { flex: 1 1 auto; display: none; flex-direction: column; min-height: 0; }
     .view-panel.active { display: flex; }
 
     main#chat {
-      flex: 1;
+      flex: 1 1 auto;
+      min-height: 180px;
       overflow-y: auto;
       padding: 16px;
       display: flex;
@@ -128,7 +130,7 @@
       align-self: center;
       width: 100%;
       max-width: 680px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       border-radius: 18px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.12), rgba(139, 92, 246, 0.12));
       border: 1px solid rgba(56, 189, 248, 0.28);
@@ -138,6 +140,7 @@
       animation: heroIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
       position: relative;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .welcome-hero::after {
@@ -161,15 +164,15 @@
     }
 
     .welcome-badge {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 14px;
       background: var(--accent);
       display: flex;
       align-items: center;
       justify-content: center;
       font-weight: 900;
-      font-size: 22px;
+      font-size: 21px;
       color: #fff;
       flex-shrink: 0;
       box-shadow: 0 0 22px rgba(56, 189, 248, 0.4);
@@ -297,9 +300,6 @@
       border-radius: 8px;
       border: 1px solid rgba(255, 255, 255, 0.2);
     }
-
-    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .msg-actions a, .msg-actions button { font-size: 11px; padding: 5px 10px; text-decoration: none; }
 
     .chip-static {
       font-size: 12px;
@@ -654,10 +654,17 @@
 
     @media (max-width: 960px) {
       .studio-container { grid-template-columns: 1fr; }
-      header { flex-wrap: wrap; }
+      header { flex-wrap: wrap; max-height: 112px; overflow-y: auto; padding: 8px 12px; }
+      .actions button { padding: 6px 9px; font-size: 12px; }
     }
 
-    @media (max-width: 560px) { header .actions { flex-wrap: wrap; } }
+    @media (max-width: 640px) {
+      .composer { flex-wrap: wrap; }
+      .composer textarea { width: 100%; flex: 1 1 100%; order: -1; min-height: 44px; }
+      .composer button { padding: 7px 10px; font-size: 12px; }
+      .msg { max-width: 94%; }
+    }
+
     @media (max-width: 520px) { .style-grid, .aspect-grid { grid-template-columns: repeat(2, 1fr); } }
   </style>
 </head>
@@ -678,7 +685,7 @@
       </svg>
       <div class="brand-text">
         <span>Mohamed Emad AI</span>
-        <small>Chat + Smart Image Enhancer + Studio</small>
+        <small>Chat + Studio</small>
       </div>
       <span id="keyDot" class="dot" title="حالة المفتاح"></span>
     </div>
@@ -696,7 +703,7 @@
         <div class="welcome-badge">M</div>
         <div>
           <div class="welcome-title">أهلاً بك في Mohamed Emad AI ✨</div>
-          <div class="welcome-sub">اسألني، ارفق صورة أو التقطها بالكاميرا، أو اطلب «وضحلي الصورة» لتحسينها بذكاء.</div>
+          <div class="welcome-sub">اسألني، ارفق صورة أو ملفاً، أو التقط صورة بالكاميرا.</div>
         </div>
       </div>
     </main>
@@ -707,10 +714,9 @@
         <input id="fileInput" type="file" multiple hidden accept="image/*,audio/*,.pdf,.txt,.csv,.json,.js,.html,.css,.md" />
         <button id="attachBtn" type="button" title="إرفاق صورة أو صوت أو ملف">📎</button>
         <button id="cameraBtn" type="button" title="تصوير بالكاميرا">📷</button>
-        <button id="enhanceChatImgBtn" type="button" title="توضيح وتحسين آخر صورة">✨ توضيح</button>
         <button id="emojiBtn" type="button" title="إدراج إيموجي">😊</button>
         <button id="micBtn" type="button" title="تسجيل صوتي">🎤</button>
-        <textarea id="input" placeholder="اكتب رسالتك أو اطلب «وضحلي الصورة»... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
+        <textarea id="input" placeholder="اكتب رسالتك هنا... (Enter للإرسال، Shift+Enter لسطر جديد)"></textarea>
         <button id="stopBtn" class="stop" type="button" style="display:none;">إيقاف</button>
         <button id="sendBtn" class="primary" type="submit">إرسال</button>
       </form>
@@ -727,7 +733,7 @@
         <video id="cameraVideo" autoplay playsinline muted></video>
       </div>
       <div id="cameraError" class="err-box" style="display:none;"></div>
-      <div class="hint">تُستخدم اللقطة للتحليل أو التوضيح في المحادثة فقط ولا تُحفظ في Google Sheet.</div>
+      <div class="hint">تُستخدم اللقطة للتحليل في المحادثة فقط ولا تُحفظ في Google Sheet.</div>
       <div class="row">
         <button id="switchCameraBtn" type="button">🔄 تبديل</button>
         <button id="capturePhotoBtn" class="primary" type="button">📸 التقاط</button>
@@ -902,7 +908,7 @@
         <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
       </select>
       <input id="customModelInput" type="text" placeholder="أو اكتب اسم موديل مخصص يدوياً" />
-      <label class="hint">مفتاح OpenAI API (لتوليد وتحسين الصور — يُحفظ تلقائياً)</label>
+      <label class="hint">مفتاح OpenAI API (لتوليد الصور — يُحفظ تلقائياً)</label>
       <input id="openaiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
       <label class="hint">مفتاح Hugging Face Token (بديل مجاني لتوليد الصور)</label>
       <input id="hfKeyInput" type="password" placeholder="hf_..." autocomplete="off" />
@@ -945,7 +951,6 @@
     let audioChunks = [];
     let sessionPassword = "";
     let pendingGateResolver = null;
-    let lastImageAttachment = null;
 
     let cameraStream = null;
     let cameraFacingMode = "environment";
@@ -984,7 +989,6 @@
     const fileInput = document.getElementById("fileInput");
     const attachBtn = document.getElementById("attachBtn");
     const cameraBtn = document.getElementById("cameraBtn");
-    const enhanceChatImgBtn = document.getElementById("enhanceChatImgBtn");
     const emojiBtn = document.getElementById("emojiBtn");
     const emojiPicker = document.getElementById("emojiPicker");
     const micBtn = document.getElementById("micBtn");
@@ -1103,7 +1107,7 @@
     }
     function getSavedPassword() {
       try { return (sessionStorage.getItem(USER_PASSWORD_KEY) || sessionPassword || "").trim(); }
-      catch (_) { return sessionPassword.trim(); }
+      catch (_) { return (sessionPassword || "").trim(); }
     }
     function isValidEmail(val) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val); }
     function isEnglishPassword(val) { return /^[A-Za-z0-9!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]{4,}$/.test(val); }
@@ -1356,209 +1360,6 @@
       closeCameraModal();
     });
 
-    function isEnhanceRequest(text) {
-      return /(وضح|توضيح|حسن|تحسين|دقة|وضوح|upscale|enhance|clarify|hd|4k|sharpen)/i.test(text || "");
-    }
-
-    function dataUrlToBlob(dataUrl) {
-      const parts = dataUrl.split(",");
-      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/jpeg";
-      const binary = atob(parts[1] || "");
-      const len = binary.length;
-      const arr = new Uint8Array(len);
-      for (let i = 0; i < len; i++) arr[i] = binary.charCodeAt(i);
-      return new Blob([arr], { type: mime });
-    }
-
-    async function describeImageForEnhancement(imageAtt, userNote = "") {
-      const apiKey = readKey();
-      if (!apiKey) return "";
-      try {
-        const model = getModel();
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const instruction = userNote.trim()
-          ? `Describe this image factually in concise English (subject, lighting, background, clothing, text if any) so an image editor can enhance it faithfully without changing identity. User request: ${userNote.trim()}`
-          : "Describe this image factually in concise English (subject, lighting, background, clothing, text if any) so an image editor can enhance clarity and natural detail while preserving exact identity.";
-        const res = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [{
-              role: "user",
-              parts: [
-                { inline_data: { mime_type: imageAtt.mimeType || "image/jpeg", data: imageAtt.data } },
-                { text: instruction }
-              ]
-            }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: 180 }
-          })
-        });
-        if (!res.ok) return "";
-        const data = await res.json();
-        return data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-      } catch (_) {
-        return "";
-      }
-    }
-
-    function gentleCleanImageLocally(srcUrl) {
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.onload = () => {
-          const canvas = document.createElement("canvas");
-          canvas.width = img.width;
-          canvas.height = img.height;
-          const ctx = canvas.getContext("2d");
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = "high";
-          ctx.filter = "contrast(1.04) saturate(1.05) brightness(1.02)";
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          resolve({
-            dataUrl: canvas.toDataURL("image/jpeg", 0.9),
-            label: "تنقية خفيفة بدون AI Upscaler (أضف مفتاح OpenAI أو Proxy لتحسين AI حقيقي)"
-          });
-        };
-        img.onerror = reject;
-        img.src = srcUrl;
-      });
-    }
-
-    async function enhanceImageSmart(imageAtt, userNote = "") {
-      const base64 = imageAtt.data || (imageAtt.previewUrl ? imageAtt.previewUrl.split(",")[1] : "");
-      const normalizedAtt = {
-        kind: "image",
-        name: imageAtt.name || "image.jpg",
-        mimeType: imageAtt.mimeType || "image/jpeg",
-        data: base64,
-        previewUrl: imageAtt.previewUrl || (base64 ? `data:${imageAtt.mimeType || "image/jpeg"};base64,${base64}` : "")
-      };
-
-      const analysis = await describeImageForEnhancement(normalizedAtt, userNote);
-      const prompt = analysis
-        ? `Enhance clarity, lighting balance, and natural detail of this exact image: ${analysis}. Keep identity, pose, and framing unchanged; no plastic skin or halos.`
-        : "Enhance clarity, lighting balance, and natural detail of this exact image while keeping identity, pose, and framing unchanged.";
-
-      const openaiKey = readOpenaiKey();
-      if (openaiKey && normalizedAtt.previewUrl.startsWith("data:")) {
-        try {
-          const fd = new FormData();
-          fd.append("model", "gpt-image-2.6-sunburst");
-          fd.append("image", dataUrlToBlob(normalizedAtt.previewUrl), "enhance.png");
-          fd.append("prompt", prompt);
-          fd.append("size", "1024x1024");
-          const res = await fetch("https://api.openai.com/v1/images/edits", {
-            method: "POST",
-            headers: { Authorization: `Bearer ${openaiKey}` },
-            body: fd
-          });
-          if (res.ok) {
-            const data = await res.json();
-            const b64 = data?.data?.[0]?.b64_json;
-            if (b64) {
-              return {
-                dataUrl: `data:image/png;base64,${b64}`,
-                label: "OpenAI Image Enhancer",
-                note: analysis ? `تحليل Gemini: ${analysis}` : ""
-              };
-            }
-          }
-        } catch (_) {}
-      }
-
-      const hfToken = readHfKey();
-      const proxyUrl = readProxyUrl();
-      if ((hfToken || proxyUrl) && analysis) {
-        const hfModel = "black-forest-labs/FLUX.1-schnell";
-        const endpoints = [];
-        if (proxyUrl) endpoints.push(`${proxyUrl}/hf/models/${hfModel}`);
-        endpoints.push(`https://router.huggingface.co/hf-inference/models/${hfModel}`);
-        for (const ep of endpoints) {
-          try {
-            const headers = { "Content-Type": "application/json" };
-            if (hfToken) headers.Authorization = `Bearer ${hfToken}`;
-            const res = await fetch(ep, {
-              method: "POST",
-              headers,
-              body: JSON.stringify({ inputs: prompt, parameters: { width: 1024, height: 1024 } })
-            });
-            if (!res.ok) continue;
-            const blob = await res.blob();
-            const dataUrl = await new Promise((resolve, reject) => {
-              const r = new FileReader();
-              r.onload = () => resolve(r.result);
-              r.onerror = reject;
-              r.readAsDataURL(blob);
-            });
-            return { dataUrl, label: `Hugging Face (${hfModel})`, note: `تحليل Gemini: ${analysis}` };
-          } catch (_) {}
-        }
-      }
-
-      const gentle = await gentleCleanImageLocally(normalizedAtt.previewUrl);
-      return { ...gentle, note: analysis ? `ملاحظات Gemini: ${analysis}` : "" };
-    }
-
-    async function runChatImageEnhancement(targetAtt, noteText = "") {
-      const bubble = addThinkingBubble("جاري تحليل الصورة وتحسينها");
-      try {
-        const result = await enhanceImageSmart(targetAtt, noteText);
-        const msgText = result.note ? `تمت المعالجة ✨:\n${result.note}` : "تمت معالجة الصورة ✨:";
-        bubble.body.dataset.rawText = msgText;
-        renderMarkdownInto(bubble.body, msgText);
-
-        const img = document.createElement("img");
-        img.src = result.dataUrl;
-        img.alt = "صورة محسّنة";
-        img.style.maxWidth = "280px";
-        img.style.maxHeight = "240px";
-        img.style.borderRadius = "10px";
-        img.style.display = "block";
-        img.style.marginTop = "8px";
-        bubble.div.insertBefore(img, bubble.meta);
-
-        const actions = document.createElement("div");
-        actions.className = "msg-actions";
-        const dl = document.createElement("a");
-        dl.href = result.dataUrl;
-        dl.download = `enhanced-${Date.now()}.jpg`;
-        dl.textContent = "⬇️ تنزيل الصورة";
-        dl.className = "primary";
-        dl.style.borderRadius = "10px";
-        dl.style.padding = "6px 10px";
-        dl.style.color = "#fff";
-        dl.style.fontWeight = "700";
-        dl.style.textDecoration = "none";
-        actions.appendChild(dl);
-        bubble.div.insertBefore(actions, bubble.meta);
-
-        bubble.meta.textContent = result.label;
-        lastImageAttachment = {
-          kind: "image",
-          name: "صورة_محسنة.jpg",
-          mimeType: "image/jpeg",
-          data: result.dataUrl.split(",")[1],
-          previewUrl: result.dataUrl
-        };
-        chatEl.scrollTop = chatEl.scrollHeight;
-      } catch (err) {
-        bubble.body.textContent = "";
-        showError(bubble, `تعذر تحسين الصورة: ${err.message}`);
-      }
-    }
-
-    enhanceChatImgBtn.addEventListener("click", async () => {
-      const pendingImg = pendingAttachments.find(a => a.kind === "image");
-      const target = pendingImg || lastImageAttachment;
-      if (!target) { alert("ارفق صورة أو التقطها بالكاميرا أولاً لتوضيحها."); return; }
-      if (pendingImg) {
-        pendingAttachments = pendingAttachments.filter(a => a !== pendingImg);
-        renderPendingAttachments();
-      }
-      await runChatImageEnhancement(target, inputEl.value.trim());
-      inputEl.value = "";
-    });
-
     function switchTab(mode) {
       if (mode !== "chat") closeCameraModal();
       const isChat = mode === "chat";
@@ -1621,7 +1422,6 @@
             img.src = att.previewUrl;
             img.alt = att.name;
             filesWrap.appendChild(img);
-            lastImageAttachment = att;
           } else {
             const tag = document.createElement("span");
             tag.className = "chip-static";
@@ -1909,13 +1709,6 @@
 
       const logMsg = prompt || `[مرفقات: ${sentAttachments.map(a => a.name).join(", ")}]`;
       logActivityToSheet(logMsg);
-
-      const sentImg = sentAttachments.find(a => a.kind === "image");
-      const enhanceTarget = sentImg || (isEnhanceRequest(prompt) ? lastImageAttachment : null);
-      if (enhanceTarget && isEnhanceRequest(prompt)) {
-        await runChatImageEnhancement(enhanceTarget, prompt);
-        return;
-      }
 
       if (prompt && sentAttachments.length === 0 && isIdentityOrCorrection(prompt)) {
         const b = addBubble("ai", IDENTITY_REPLY);
