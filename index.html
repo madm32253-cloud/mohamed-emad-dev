@@ -8,6 +8,8 @@
   <!-- أيقونة الموقع (Favicon) - حرف M عصري -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='mg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='%230e1626'/%3E%3Crect x='5' y='5' width='90' height='90' rx='22' fill='none' stroke='url(%23mg)' stroke-width='3.5' opacity='0.85'/%3E%3Cpath d='M23 72 V30 L50 56 L77 30 V72' fill='none' stroke='url(%23mg)' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='22' r='5.5' fill='%2338bdf8'/%3E%3C/svg%3E" />
 
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
   <style>
     @property --ai-angle {
       syntax: "<angle>";
@@ -204,6 +206,29 @@
     .view-panel { flex: 1 1 auto; display: none; flex-direction: column; min-height: 0; }
     .view-panel.active { display: flex; }
 
+    /* شريط حفظ وإدارة الدردشات */
+    .threads-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .threads-list { display: flex; gap: 6px; flex: 1; overflow-x: auto; }
+    .thread-chip {
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      white-space: nowrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .thread-chip.active { border-color: var(--sky); background: rgba(56, 189, 248, 0.16); color: var(--sky); font-weight: 700; }
+
     main#chat {
       flex: 1 1 auto;
       min-height: 180px;
@@ -289,6 +314,7 @@
       --chat-overlay: linear-gradient(rgba(248, 250, 252, 0.55), rgba(248, 250, 252, 0.65));
     }
 
+    /* إصلاح كارت الترحيب: إطار دوّار ناعم بدون تغطية أو قص للنص */
     .welcome-hero {
       align-self: center;
       width: 100%;
@@ -297,40 +323,49 @@
       border-radius: 18px;
       position: relative;
       isolation: isolate;
-      border: 2px solid transparent;
-      background:
-        linear-gradient(var(--hero-bg), var(--hero-bg)) padding-box,
-        var(--ai-conic) border-box;
+      background: var(--hero-bg);
+      border: 1.5px solid var(--hero-border);
       box-shadow: 0 8px 26px var(--ai-glow);
       display: flex;
       align-items: center;
       gap: 14px;
-      animation: heroIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both, aiRingSpin 4.5s linear infinite;
+      animation: heroIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
       overflow: hidden;
       flex-shrink: 0;
+    }
+
+    .welcome-hero {
+      padding: 2px;
+      border: none;
+      background: transparent;
+      overflow: hidden;
+    }
+
+    .welcome-hero::before {
+      content: "";
+      position: absolute;
+      inset: -180%;
+      background: var(--ai-conic);
+      animation: aiRingSpin 4.5s linear infinite, aiFallbackSpin 4.5s linear infinite;
+      z-index: -2;
+      pointer-events: none;
     }
 
     .welcome-hero::after {
       content: "";
       position: absolute;
-      inset: 0;
-      background: linear-gradient(110deg, transparent 25%, var(--hero-shimmer) 50%, transparent 75%);
-      transform: translateX(-120%);
-      animation: shimmer 3.8s ease-in-out infinite;
+      inset: 2px;
+      border-radius: 16px;
+      background: var(--hero-bg);
+      z-index: -1;
       pointer-events: none;
     }
 
     body.light .welcome-hero { box-shadow: 0 4px 18px var(--ai-glow); }
-    body.light .welcome-hero::after { display: none; }
 
     @keyframes heroIn {
       from { opacity: 0; transform: translateY(12px) scale(0.98); }
       to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-
-    @keyframes shimmer {
-      0%, 60% { transform: translateX(-120%); }
-      100% { transform: translateX(120%); }
     }
 
     .welcome-badge {
@@ -375,6 +410,7 @@
       text-align: right;
       unicode-bidi: plaintext;
       animation: msgPop 0.28s ease-out both;
+      flex-shrink: 0;
     }
 
     body.light .msg { animation: none; }
@@ -386,54 +422,43 @@
 
     .msg.user { align-self: flex-start; background: var(--user-bubble); color: var(--user-text); }
 
+    /* إصلاح رسائل الذكاء الاصطناعي: وضوح كامل للنص مع إطار دوّار ناعم */
     .msg.ai {
       align-self: flex-end;
       position: relative;
       isolation: isolate;
-      border: 1.5px solid transparent;
-      background:
-        linear-gradient(var(--card), var(--card)) padding-box,
-        var(--ai-conic) border-box;
+      background: var(--card);
+      border: 1.5px solid var(--border);
       box-shadow: 0 4px 18px var(--ai-glow);
       font-variant-emoji: emoji;
       line-height: 1.75;
-      animation: aiRingSpin 6.5s linear infinite;
+      overflow: hidden;
     }
 
-    .msg.ai.is-streaming {
-      animation: aiRingSpin 2.2s linear infinite;
-      box-shadow: 0 6px 24px var(--ai-glow);
+    .msg.ai::before {
+      content: "";
+      position: absolute;
+      inset: -140%;
+      background: var(--ai-conic-static);
+      animation: aiFallbackSpin 12s linear infinite;
+      z-index: -2;
+      opacity: 0.35;
+      pointer-events: none;
     }
 
-    @supports not (syntax: "<angle>") {
-      .welcome-hero,
-      .msg.ai {
-        overflow: hidden;
-        border: 1.5px solid var(--border);
-        background: var(--card);
-      }
-      .welcome-hero { background: var(--hero-bg); }
-      .welcome-hero::before,
-      .msg.ai::before {
-        content: "";
-        position: absolute;
-        inset: -80%;
-        background: var(--ai-conic-static);
-        animation: aiFallbackSpin 5s linear infinite;
-        z-index: -2;
-        opacity: 0.55;
-      }
-      .welcome-hero::after,
-      .msg.ai::after {
-        content: "";
-        position: absolute;
-        inset: 2px;
-        border-radius: inherit;
-        background: var(--card);
-        z-index: -1;
-      }
-      .welcome-hero::after { background: var(--hero-bg); }
-      .msg.ai.is-streaming::before { animation-duration: 2.2s; }
+    .msg.ai::after {
+      content: "";
+      position: absolute;
+      inset: 1.5px;
+      border-radius: 12.5px;
+      background: var(--card);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    .msg.ai.is-streaming::before {
+      animation-duration: 3s;
+      opacity: 0.65;
     }
 
     .msg.ai a.chat-link {
@@ -489,8 +514,21 @@
       line-height: 1.5;
       color: var(--text);
     }
-    .msg-toolbar { display: flex; gap: 6px; margin-top: 6px; }
+    .msg-toolbar { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
     .copy-msg-btn { padding: 3px 8px; font-size: 11px; border-radius: 7px; background: var(--panel); }
+    .chip-download {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border: 1px solid var(--sky);
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12px;
+    }
 
     .thinking-dots {
       display: inline-flex;
@@ -917,12 +955,19 @@
   </header>
 
   <section id="chatView" class="view-panel active">
+    <div class="threads-bar">
+      <button id="newChatBtn" class="primary" type="button">➕ جديدة</button>
+      <div id="threadsList" class="threads-list"></div>
+      <button id="deleteChatBtn" type="button" title="حذف الدردشة الحالية">🗑️</button>
+    </div>
     <main id="chat">
       <div class="welcome-hero" id="welcomeHero">
-        <div class="welcome-badge">M</div>
-        <div>
-          <div class="welcome-title">أهلاً بك في Mohamed Emad AI</div>
-          <div class="welcome-sub">اسألني، ارفق صورة أو ملفاً، أو التقط صورة بالكاميرا.</div>
+        <div style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;background:var(--hero-bg);position:relative;z-index:1;">
+          <div class="welcome-badge">M</div>
+          <div>
+            <div class="welcome-title">أهلاً بك في Mohamed Emad AI</div>
+            <div class="welcome-sub">اسألني، ارفق صورة أو ملفاً، أو التقط صورة بالكاميرا.</div>
+          </div>
         </div>
       </div>
     </main>
@@ -1170,6 +1215,7 @@
     };
 
     const SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbyLFYfvF8_L72c_Ya9y-ZJG-bJRrB351f8OGCtz_ikcHVex_GxZk_xrK9mHCel4bvJY/exec";
+    const CHATS_STORAGE_KEY = "mohamed_emad_ai_chats_v1";
     const USER_NAME_KEY = "mohamed_emad_ai_user_name";
     const USER_EMAIL_KEY = "mohamed_emad_ai_user_email";
     const USER_MSG_COUNT_KEY = "mohamed_emad_ai_user_msg_count";
@@ -1205,11 +1251,17 @@
     let savedAnimeMap = {};
     try { savedAnimeMap = JSON.parse(localStorage.getItem(WALLPAPER_MAP_KEY) || "{}") || {}; } catch (_) {}
 
+    let chats = [];
+    let currentChatId = "";
+
     const tabChat = document.getElementById("tabChat");
     const tabStudio = document.getElementById("tabStudio");
     const themeBtn = document.getElementById("themeBtn");
     const chatView = document.getElementById("chatView");
     const studioView = document.getElementById("studioView");
+    const threadsListEl = document.getElementById("threadsList");
+    const newChatBtn = document.getElementById("newChatBtn");
+    const deleteChatBtn = document.getElementById("deleteChatBtn");
 
     const chatEl = document.getElementById("chat");
     const formEl = document.getElementById("form");
@@ -1255,6 +1307,140 @@
     const switchCameraBtn = document.getElementById("switchCameraBtn");
     const capturePhotoBtn = document.getElementById("capturePhotoBtn");
     const closeCameraBtn = document.getElementById("closeCameraBtn");
+
+    function downloadAsPDF(htmlContent, title = "Mohamed-Emad-AI") {
+      const win = window.open("", "_blank");
+      if (!win) { alert("اسمح بالنوافذ المنبثقة لتصدير PDF."); return; }
+      win.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>${title}</title><style>body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:32px;line-height:1.8;color:#0f172a;direction:rtl;}table{width:100%;border-collapse:collapse;margin:12px 0;}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right;}</style></head><body>${htmlContent}</body></html>`);
+      win.document.close(); win.focus(); setTimeout(() => win.print(), 250);
+    }
+
+    function downloadAsWord(htmlContent, filename = "mohamed-emad-ai.doc") {
+      const docHtml = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" dir="rtl" lang="ar"><head><meta charset="utf-8"></head><body style="font-family:Arial,Tahoma;direction:rtl;text-align:right;">${htmlContent}</body></html>`;
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = filename; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function downloadAsExcel(rawText, filename = "mohamed-emad-ai.xlsx") {
+      if (typeof XLSX === "undefined") { alert("مكتبة Excel لم تُحمّل."); return; }
+      const lines = String(rawText || "").split("\n").map(l => l.trim()).filter(Boolean);
+      const mdRows = lines.filter(l => l.includes("|") && !/^\|?[\s:-]+\|?$/.test(l));
+      const rows = mdRows.length
+        ? mdRows.map(r => r.replace(/^\||\|$/g, "").split("|").map(c => c.trim()))
+        : [["المحتوى"], ...lines.map(l => [l])];
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+      XLSX.writeFile(wb, filename);
+    }
+
+    function loadChats() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(CHATS_STORAGE_KEY) || "[]");
+        if (Array.isArray(parsed) && parsed.length) {
+          chats = parsed;
+          currentChatId = chats[0].id;
+          return;
+        }
+      } catch (_) {}
+      createNewChat(false);
+    }
+
+    function saveChats() {
+      try { localStorage.setItem(CHATS_STORAGE_KEY, JSON.stringify(chats)); } catch (_) {}
+    }
+
+    function getCurrentChat() {
+      return chats.find(c => c.id === currentChatId) || chats[0];
+    }
+
+    function createNewChat(shouldRender = true) {
+      const id = "chat_" + Date.now();
+      const thread = {
+        id,
+        title: "دردشة جديدة",
+        messages: [{ role: "ai", text: IDENTITY_REPLY, prompt: "" }]
+      };
+      chats.unshift(thread);
+      currentChatId = id;
+      chatHistory = [];
+      saveChats();
+      if (shouldRender) renderCurrentChat();
+    }
+
+    function deleteCurrentChat() {
+      if (chats.length <= 1) {
+        chats = [];
+        createNewChat(true);
+        return;
+      }
+      chats = chats.filter(c => c.id !== currentChatId);
+      currentChatId = chats[0].id;
+      chatHistory = [];
+      saveChats();
+      renderCurrentChat();
+    }
+
+    function renderThreadsBar() {
+      threadsListEl.innerHTML = "";
+      chats.forEach(c => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "thread-chip" + (c.id === currentChatId ? " active" : "");
+        chip.textContent = c.title || "دردشة";
+        chip.onclick = () => {
+          currentChatId = c.id;
+          chatHistory = [];
+          renderCurrentChat();
+        };
+        threadsListEl.appendChild(chip);
+      });
+    }
+
+    function renderCurrentChat() {
+      renderThreadsBar();
+      const hero = document.getElementById("welcomeHero");
+      chatEl.innerHTML = "";
+      if (hero) chatEl.appendChild(hero);
+      const activeChat = getCurrentChat();
+      if (!activeChat) return;
+      activeChat.messages.forEach(m => {
+        const b = addBubble(m.role, m.text, m.attachments || []);
+        if (m.role === "ai" && m.prompt) attachReadyFile(b, m.prompt, m.text);
+      });
+    }
+
+    newChatBtn.onclick = () => createNewChat(true);
+    deleteChatBtn.onclick = deleteCurrentChat;
+
+    function attachReadyFile(bubble, userPrompt, fullText) {
+      const isPdf = /pdf/i.test(userPrompt);
+      const isWord = /word|doc|وورد/i.test(userPrompt);
+      const isExcel = /excel|xlsx|sheet|اكسل|إكسل/i.test(userPrompt);
+      if (!isPdf && !isWord && !isExcel) return;
+
+      const filesWrap = document.createElement("div");
+      filesWrap.className = "msg-files";
+      filesWrap.style.marginTop = "10px";
+
+      const chip = document.createElement("div");
+      chip.className = "chip-download";
+
+      if (isPdf) {
+        chip.textContent = "📄 ملف_جاهز.pdf (اضغط للتنزيل)";
+        chip.onclick = () => downloadAsPDF(`<div>${bubble.body.innerHTML}</div>`, `Mohamed-Emad-AI-${Date.now()}`);
+      } else if (isWord) {
+        chip.textContent = "📝 ملف_جاهز.doc (اضغط للتنزيل)";
+        chip.onclick = () => downloadAsWord(`<div>${bubble.body.innerHTML}</div>`, `mohamed-emad-ai-${Date.now()}.doc`);
+      } else if (isExcel) {
+        chip.textContent = "📊 جدول_جاهز.xlsx (اضغط للتنزيل)";
+        chip.onclick = () => downloadAsExcel(fullText, `mohamed-emad-ai-${Date.now()}.xlsx`);
+      }
+
+      filesWrap.appendChild(chip);
+      bubble.div.insertBefore(filesWrap, bubble.meta);
+    }
 
     function applyWallpaper(mode, customDataUrl = "") {
       const cleanMode = mode || "default";
@@ -1806,7 +1992,7 @@
           copyBtn.textContent = "✓ تم النسخ";
           setTimeout(() => { copyBtn.textContent = "📋 نسخ الرد"; }, 1400);
         };
-        toolbar.appendChild(copyBtn);
+        toolbar.append(copyBtn);
         div.appendChild(toolbar);
       }
 
@@ -2040,7 +2226,8 @@
       setBusy(false);
     };
 
-    addBubble("ai", IDENTITY_REPLY);
+    loadChats();
+    renderCurrentChat();
 
     formEl.addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -2059,7 +2246,19 @@
       inputEl.value = "";
       emojiPicker.classList.remove("open");
 
+      const activeChat = getCurrentChat();
+      if (activeChat && activeChat.title === "دردشة جديدة" && prompt) {
+        activeChat.title = prompt.slice(0, 26);
+        renderThreadsBar();
+      }
+
       addBubble("user", prompt, sentAttachments);
+      activeChat?.messages.push({
+        role: "user",
+        text: prompt,
+        attachments: sentAttachments.map(a => ({ kind: a.kind, name: a.name, previewUrl: a.previewUrl }))
+      });
+      saveChats();
 
       const logMsg = prompt || `[مرفقات: ${sentAttachments.map(a => a.name).join(", ")}]`;
       logActivityToSheet(logMsg);
@@ -2067,6 +2266,8 @@
       if (prompt && sentAttachments.length === 0 && isIdentityOrCorrection(prompt)) {
         const b = addBubble("ai", IDENTITY_REPLY);
         b.meta.textContent = "رد فوري • 0ms";
+        activeChat?.messages.push({ role: "ai", text: IDENTITY_REPLY, prompt });
+        saveChats();
         return;
       }
 
@@ -2103,7 +2304,7 @@
       const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`;
 
       const systemInstruction =
-        "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار، واستخدم إيموجي مناسبة وواضحة في ردودك بشكل طبيعي دون مبالغة. عند ذكر روابط، استخدم صيغة [النص](https://...) للروابط المؤكدة فقط، ولا تخترع أو تخمّن أي رابط غير متأكد منه؛ وإذا لم يكن الرابط متاحاً اذكر ذلك بوضوح.";
+        "أنت Mohamed Emad AI. صانعك ومطورك هو محمد عماد (Mohamed Emad) فقط. يُمنع منعاً باتاً ذكر Google كصانع أو مطور. أجب بسرعة ووضوح واختصار، واستخدم إيموجي مناسبة وواضحة في ردودك بشكل طبيعي دون مبالغة. عندما يطلب المستخدم ملف PDF أو Word أو Excel، اكتب المحتوى المطلوب مباشرةً بشكل منظم (عناوين وفقرات لـ PDF/Word أو جدول Markdown لـ Excel) وأخبره أن الملف الجاهز مرفق له. عند ذكر روابط، استخدم صيغة [النص](https://...) للروابط المؤكدة فقط، ولا تخترع أو تخمّن أي رابط غير متأكد منه؛ وإذا لم يكن الرابط متاحاً اذكر ذلك بوضوح.";
       chatHistory.push({ role: "user", parts });
       if (chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
 
@@ -2156,7 +2357,12 @@
             } catch (_) {}
           }
         }
-        if (fullText) chatHistory.push({ role: "model", parts: [{ text: fullText }] });
+        if (fullText) {
+          chatHistory.push({ role: "model", parts: [{ text: fullText }] });
+          activeChat?.messages.push({ role: "ai", text: fullText, prompt });
+          saveChats();
+          attachReadyFile(aiBubble, prompt, fullText);
+        }
 
         const totalSec = ((performance.now() - startedAt) / 1000).toFixed(1);
         aiBubble.meta.textContent = `الموديل: ${model} • أول كلمة: ${firstTokenMs ?? 0}ms • الإجمالي: ${totalSec}s`;
